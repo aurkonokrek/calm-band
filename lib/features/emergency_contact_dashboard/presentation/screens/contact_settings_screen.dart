@@ -134,7 +134,7 @@ class ContactSettingsScreen extends ConsumerWidget {
                     icon: Icons.info_outline_rounded,
                     title: 'Application Version',
                     subtitle:
-                        'Wearable Panic Detection & Alert • V2 Prototype (Simulated)',
+                        'Calm Band • V2 Prototype (Simulated)',
                   ),
                 ],
               ),

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Centralized clinical color tokens for the Wearable Panic Detection & Alert System.
+/// Centralized clinical color tokens for the Calm Band.
 ///
 /// Both Wearer and Emergency Contact workspaces share this single clinical
 /// palette. Physiological heart-rate indicators remain visually distinct from
