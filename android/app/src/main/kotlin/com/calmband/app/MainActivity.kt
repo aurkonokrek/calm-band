@@ -1,5 +1,6 @@
-package com.example.wearable_stress_alert
+﻿package com.calmband.app
 
 import io.flutter.embedding.android.FlutterActivity
 
 class MainActivity : FlutterActivity()
+

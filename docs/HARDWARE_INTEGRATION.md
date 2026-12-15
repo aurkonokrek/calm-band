@@ -1,6 +1,6 @@
 # ESP32 Hardware Integration Guide
 
-Comprehensive handoff and integration guide for connecting physical ESP32 wearable hardware and biometric sensors to the **Wearable Stress Alert** Flutter application.
+Comprehensive handoff and integration guide for connecting physical ESP32 wearable hardware and biometric sensors to the **Calm Band** Flutter application.
 
 > **Current Integration Status:** Physical ESP32 communication (BLE, Wi-Fi, or serial), physical sensor drivers, and real remote push/SMS notifications are **not yet implemented or tested**. All telemetry, device pairing, and alert delivery in the current build are simulated locally inside the app.
 
@@ -8,7 +8,7 @@ Comprehensive handoff and integration guide for connecting physical ESP32 wearab
 
 ## 1. Project & Integration Overview
 
-The **Wearable Stress Alert** Flutter application provides complete UI, state management, alert lifecycle, and transport-agnostic hardware contracts. The hardware team's responsibility is to confirm the physical ESP32 board, sensors, and communication protocol, implement the firmware, and connect a transport adapter (`WearableHardwareGateway`) to the existing Flutter repository abstraction (`WearableTelemetryRepository`).
+The **Calm Band** Flutter application provides complete UI, state management, alert lifecycle, and transport-agnostic hardware contracts. The hardware team's responsibility is to confirm the physical ESP32 board, sensors, and communication protocol, implement the firmware, and connect a transport adapter (`WearableHardwareGateway`) to the existing Flutter repository abstraction (`WearableTelemetryRepository`).
 
 **Core Safety & Clinical Principles (Must Be Preserved):**
 - **High heart rate alone is never proof of a panic attack or a medical diagnosis.** Physiological readings (`BiometricReading`) are kept strictly separate from panic detection events (`PanicDetectionEvent`) and emergency alerts (`StressAlert`).

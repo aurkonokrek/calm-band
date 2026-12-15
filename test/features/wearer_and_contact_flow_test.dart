@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:wearable_stress_alert/app/app.dart';
-import 'package:wearable_stress_alert/app/di/app_providers.dart';
-import 'package:wearable_stress_alert/features/alerts/presentation/widgets/alert_summary_card.dart';
+import 'package:calm_band/app/app.dart';
+import 'package:calm_band/app/di/app_providers.dart';
+import 'package:calm_band/features/alerts/presentation/widgets/alert_summary_card.dart';
 
 void main() {
   testWidgets(
@@ -15,7 +15,7 @@ void main() {
           overrides: [
             enablePeriodicSimulationProvider.overrideWithValue(false),
           ],
-          child: const WearableStressAlertApp(),
+          child: const CalmBandApp(),
         ),
       );
 
@@ -111,7 +111,7 @@ void main() {
           overrides: [
             enablePeriodicSimulationProvider.overrideWithValue(false),
           ],
-          child: const WearableStressAlertApp(),
+          child: const CalmBandApp(),
         ),
       );
 
@@ -214,7 +214,7 @@ void main() {
           overrides: [
             enablePeriodicSimulationProvider.overrideWithValue(false),
           ],
-          child: const WearableStressAlertApp(),
+          child: const CalmBandApp(),
         ),
       );
 
@@ -243,7 +243,7 @@ void main() {
           overrides: [
             enablePeriodicSimulationProvider.overrideWithValue(false),
           ],
-          child: const WearableStressAlertApp(),
+          child: const CalmBandApp(),
         ),
       );
 
@@ -366,7 +366,7 @@ void main() {
           overrides: [
             enablePeriodicSimulationProvider.overrideWithValue(false),
           ],
-          child: const WearableStressAlertApp(),
+          child: const CalmBandApp(),
         ),
       );
 
@@ -429,7 +429,7 @@ void main() {
           overrides: [
             enablePeriodicSimulationProvider.overrideWithValue(false),
           ],
-          child: const WearableStressAlertApp(),
+          child: const CalmBandApp(),
         ),
       );
 
@@ -449,3 +449,4 @@ void main() {
     },
   );
 }
+

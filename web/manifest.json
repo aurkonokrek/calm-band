@@ -1,11 +1,11 @@
 {
-    "name": "wearable_stress_alert",
-    "short_name": "wearable_stress_alert",
+    "name": "Calm Band",
+    "short_name": "Calm Band",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Calm Band wearable stress monitoring and emergency alert application.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

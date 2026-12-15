@@ -1,9 +1,9 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:wearable_stress_alert/app/di/app_providers.dart';
-import 'package:wearable_stress_alert/domain/entities/stress_alert.dart';
-import 'package:wearable_stress_alert/domain/entities/wearable_status.dart';
+import 'package:calm_band/app/di/app_providers.dart';
+import 'package:calm_band/domain/entities/stress_alert.dart';
+import 'package:calm_band/domain/entities/wearable_status.dart';
 
 void main() {
   group('Simulated panic detection & shared alert propagation', () {
@@ -145,3 +145,4 @@ void main() {
     );
   });
 }
+

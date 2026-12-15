@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:wearable_stress_alert/app/app.dart';
-import 'package:wearable_stress_alert/app/di/app_providers.dart';
+import 'package:calm_band/app/app.dart';
+import 'package:calm_band/app/di/app_providers.dart';
 
 void main() {
   testWidgets('Onboarding skips to role selection and navigates to roles', (
@@ -11,7 +11,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       const ProviderScope(
-        child: WearableStressAlertApp(),
+        child: CalmBandApp(),
       ),
     );
 
@@ -44,7 +44,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const WearableStressAlertApp(),
+        child: const CalmBandApp(),
       ),
     );
 
@@ -79,7 +79,7 @@ void main() {
 
     await tester.pumpWidget(
       const ProviderScope(
-        child: WearableStressAlertApp(),
+        child: CalmBandApp(),
       ),
     );
     await tester.pumpAndSettle();
@@ -110,7 +110,7 @@ void main() {
 
         await tester.pumpWidget(
           const ProviderScope(
-            child: WearableStressAlertApp(),
+            child: CalmBandApp(),
           ),
         );
         await tester.pumpAndSettle();
@@ -126,3 +126,4 @@ void main() {
     );
   }
 }
+

@@ -7,15 +7,15 @@ import 'router/route_names.dart';
 import 'theme/app_theme.dart';
 
 /// Root widget configuring the Material 3 themes, theme mode, and routing.
-class WearableStressAlertApp extends ConsumerWidget {
-  const WearableStressAlertApp({super.key});
+class CalmBandApp extends ConsumerWidget {
+  const CalmBandApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
 
     return MaterialApp(
-      title: 'Panic Detection & Alert',
+      title: 'Calm Band',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),

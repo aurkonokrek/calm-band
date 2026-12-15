@@ -1,6 +1,6 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:wearable_stress_alert/domain/entities/biometric_reading.dart';
-import 'package:wearable_stress_alert/domain/entities/hardware_telemetry_packet.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
+import 'package:calm_band/domain/entities/biometric_reading.dart';
+import 'package:calm_band/domain/entities/hardware_telemetry_packet.dart';
 
 void main() {
   test('HardwareTelemetryPacket parses JSON and maps non-simulated reading', () {
@@ -53,3 +53,4 @@ void main() {
     );
   });
 }
+

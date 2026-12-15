@@ -131,7 +131,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: Text(
-                            'Panic Detection & Alert',
+                            'Calm Band',
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w600,

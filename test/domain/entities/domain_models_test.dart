@@ -1,10 +1,10 @@
-import 'package:flutter_test/flutter_test.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
 
-import 'package:wearable_stress_alert/domain/entities/biometric_reading.dart';
-import 'package:wearable_stress_alert/domain/entities/emergency_contact.dart';
-import 'package:wearable_stress_alert/domain/entities/panic_detection_event.dart';
-import 'package:wearable_stress_alert/domain/entities/stress_alert.dart';
-import 'package:wearable_stress_alert/domain/entities/user_role.dart';
+import 'package:calm_band/domain/entities/biometric_reading.dart';
+import 'package:calm_band/domain/entities/emergency_contact.dart';
+import 'package:calm_band/domain/entities/panic_detection_event.dart';
+import 'package:calm_band/domain/entities/stress_alert.dart';
+import 'package:calm_band/domain/entities/user_role.dart';
 
 void main() {
   group('UserRole', () {
@@ -133,3 +133,4 @@ void main() {
     });
   });
 }
+

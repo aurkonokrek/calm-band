@@ -46,7 +46,7 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Panic Detection & Alert'),
+        title: const Text('Calm Band'),
         actions: [
           const ThemeModeToggleButton(),
           IconButton(

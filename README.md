@@ -1,4 +1,4 @@
-# Wearable Stress Alert (Panic Detection & Alert System)
+# Calm Band
 
 A Flutter application for real-time wearable heart-rate monitoring, panic-episode alerting, manual SOS dispatch, and emergency contact response. Built as a functional simulated prototype with transport-agnostic hardware contracts ready for ESP32 sensor integration.
 
