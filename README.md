@@ -6,6 +6,18 @@ A Flutter application for real-time wearable heart-rate monitoring, panic-episod
 
 ---
 
+## Hardware Team — Start Here
+
+**Current Integration Status:** All biometric telemetry, device pairing, and alert notifications in this build are **simulated locally**. Physical ESP32 communication (BLE/Wi-Fi) and real remote push/SMS notifications are **not yet implemented or tested**.
+
+Before writing transport code, the hardware team should:
+1. Read the complete [ESP32 Hardware Integration Guide](docs/HARDWARE_INTEGRATION.md).
+2. Confirm the ESP32 board, attached biometric sensors, and communication protocol (BLE vs. Wi-Fi — neither is assumed yet).
+3. Align ESP32 firmware output with `HardwareTelemetryPacket` (`lib/domain/entities/hardware_telemetry_packet.dart`).
+4. Implement `WearableHardwareGateway` (`lib/domain/repositories/wearable_hardware_gateway.dart`) and wire a hardware-backed `WearableTelemetryRepository` via `wearableRepositoryProvider` (`lib/app/di/app_providers.dart`), keeping `MockWearableSimulator` intact as the fallback.
+
+---
+
 ## Key Features
 
 - **Onboarding & Role Selection**: Guided 3-step introduction and interactive role switcher for demonstrating both **Wearer** and **Emergency Contact** workflows in a single session.
