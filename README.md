@@ -1,0 +1,147 @@
+# Wearable Stress Alert (Panic Detection & Alert System)
+
+A Flutter application for real-time wearable heart-rate monitoring, panic-episode alerting, manual SOS dispatch, and emergency contact response. Built as a functional simulated prototype with transport-agnostic hardware contracts ready for ESP32 sensor integration.
+
+> **Important Notice:** All biometric telemetry, device pairing, and emergency contact notifications in this prototype are **simulated locally inside the app**. Elevated heart rate alone is never treated as proof of a panic attack or a medical diagnosis, and acknowledging an alert does not contact emergency services.
+
+---
+
+## Key Features
+
+- **Onboarding & Role Selection**: Guided 3-step introduction and interactive role switcher for demonstrating both **Wearer** and **Emergency Contact** workflows in a single session.
+- **Wearer Workspace**:
+  - **Monitor**: Live simulated heart-rate telemetry with a 270-degree radial BPM gauge, custom-painted trend waveform (`Min` / `Avg` / `Max` + sample time range), 4-state detection indicator, 1.5-second press-and-hold **Manual Emergency SOS** (with brief-tap protection), and interactive simulation controls (`Resting Baseline`, `Elevated HR (Non-Panic)`, `Trigger Simulated Panic Detection`).
+  - **Alerts**: Timeline-based alert history with 6 functional filters (`All`, `Automatic Panic`, `Manual SOS`, `Active`, `Acknowledged`, `Resolved`).
+  - **Contacts**: Personal safety network management with primary contact selection, add/edit/remove actions, and independent per-contact toggles for **Automatic Panic Alerts** and **Manual SOS Alerts**.
+  - **Settings, Device Pairing & Device Management**: Local session monitoring/theme preferences, protocol-agnostic simulated ESP32 scan/pair/failure/retry workflow, and device status management.
+- **Emergency Contact Workspace**:
+  - **Alert Inbox**: Priority unacknowledged-alert banner, contact and active-only filters, and timeline alert feed.
+  - **Alert Details**: Trigger source, wearer context, BPM snapshot, delivery log, emergency-services disclaimer, and **Acknowledge** / **Mark Resolved** lifecycle actions.
+  - **Wearer Status**: Linked wearer connection status, latest simulated BPM, active alert count, and explicit `Unavailable` status for unsupported metrics (`HRV`, `GSR`, `Skin Temperature`, `GPS`).
+  - **Contact Settings**: Linked wearer summary, default active-only inbox preference, Light/Dark/System theme mode, and responder guidance.
+- **Light & Dark Themes**: Full Material 3 Light and Dark theme support with responsive layouts tested from `320x568` mobile up to `1280x800` desktop/web.
+
+---
+
+## User Roles
+
+| Role | Purpose |
+| --- | --- |
+| **Wearer** | Monitors simulated heart-rate telemetry, triggers Manual SOS, manages emergency contacts, and configures simulated device pairing and preferences. |
+| **Emergency Contact** | Receives simulated in-app alerts, inspects wearer status and alert details, and acknowledges or resolves active alerts. |
+
+---
+
+## Technology Stack
+
+- **Framework**: Flutter (Material 3)
+- **Language**: Dart (`^3.14.3`)
+- **State Management**: Riverpod (`flutter_riverpod: ^2.6.1`)
+- **UI Package**: `material_ui: ^1.1.0`, `cupertino_icons: ^1.0.8`
+- **Architecture**: Feature-first clean layering (`domain` -> `data` -> `features` + `app`/`core`)
+
+---
+
+## Project Architecture & Folder Structure
+
+```text
+lib/
+├── main.dart
+├── app/
+│   ├── app.dart                  # Root MaterialApp + themeMode wiring
+│   ├── di/app_providers.dart     # Riverpod providers & state notifiers
+│   ├── router/                   # RouteNames & AppRouter
+│   └── theme/                    # AppColors, AppSpacing, AppTheme, AppTypography
+├── core/
+│   ├── constants/                # DetectionConfig (sampling, cooldown, SOS hold)
+│   ├── utils/                    # DateTimeUtils, StatusColorUtils
+│   └── widgets/                  # Shared UI components (StatusBadge, SettingsSection, etc.)
+├── data/
+│   ├── datasources/mock/         # MockWearableSimulator
+│   ├── repositories/             # Repository implementations (alerts, contacts, telemetry)
+│   └── services/                 # MockAlertNotificationGateway
+├── domain/
+│   ├── entities/                 # BiometricReading, StressAlert, WearableStatus, HardwareTelemetryPacket, etc.
+│   └── repositories/             # Abstract contracts (WearableTelemetryRepository, WearableHardwareGateway)
+└── features/
+    ├── alerts/                   # Shared AlertSummaryCard
+    ├── auth_onboarding/          # OnboardingScreen & RoleSelectionScreen
+    ├── emergency_contact_dashboard/  # Contact tabs, AlertDetailScreen, ContactSettingsScreen
+    └── wearer_dashboard/         # Monitor/Alerts/Contacts tabs, Settings, Device Pairing & Management
+docs/
+└── HARDWARE_INTEGRATION.md       # ESP32 hardware-team integration & handoff guide
+test/
+├── domain/entities/              # Domain & HardwareTelemetryPacket unit tests
+├── data/                         # Simulation & alert propagation tests
+├── features/                     # Wearer, Contact, Settings & Device widget flow tests
+└── widget_test.dart              # Onboarding, Role Selection & theme tests
+```
+
+---
+
+## Prerequisites & Setup
+
+1. Install the [Flutter SDK](https://docs.flutter.dev/get-started/install) (Dart SDK `^3.14.3`).
+2. Verify your environment:
+   ```bash
+   flutter doctor
+   ```
+3. Install dependencies:
+   ```bash
+   flutter pub get
+   ```
+
+---
+
+## Running the Application
+
+```bash
+# Run on a connected Android device/emulator or desktop
+flutter run
+
+# Run in Chrome (Web)
+flutter run -d chrome
+```
+
+---
+
+## Running Analysis & Tests
+
+```bash
+# Static analysis
+flutter analyze
+
+# Run all unit and widget tests
+flutter test
+```
+
+> **Windows Proxy Note:** If your environment sets `HTTP_PROXY` / `HTTPS_PROXY` without excluding localhost, `flutter test` may receive HTTP 403 when connecting to `127.0.0.1`. Set `NO_PROXY=127.0.0.1,localhost` before running tests:
+> ```powershell
+> $env:NO_PROXY = "127.0.0.1,localhost"
+> flutter test
+> ```
+
+---
+
+## Building the Android Release APK
+
+```bash
+flutter build apk --release
+```
+
+The release APK is generated at `build/app/outputs/flutter-apk/app-release.apk`.
+
+---
+
+## Current Prototype Limitations
+
+- **Simulated Hardware**: All heart-rate readings, panic-detection events, and device scan/pairing flows are generated locally by `MockWearableSimulator`. Physical ESP32 BLE/Wi-Fi communication is **not** implemented yet.
+- **In-App Notifications Only**: `MockAlertNotificationGateway` records notifications inside the single app session; real push notifications and SMS delivery are not implemented.
+- **No Authentication or Cloud Sync**: Both Wearer and Emergency Contact roles share local in-memory state in the same session.
+- **Non-Diagnostic Scope**: Physiological readings provide context only and do not constitute a medical diagnosis or automated emergency-service dispatch.
+
+---
+
+## Hardware Integration Documentation
+
+For ESP32 firmware responsibilities, the expected telemetry JSON packet schema, connection lifecycle phases, and instructions for replacing the mock repository, see [docs/HARDWARE_INTEGRATION.md](docs/HARDWARE_INTEGRATION.md).
