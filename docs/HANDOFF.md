@@ -42,6 +42,19 @@ Windows, Linux, and macOS builds are excluded from this delivery target. No furt
 ## Remaining responsibility
 Complete two-device testing with real authenticated accounts, external backend credentials, and notification permissions. Hardware integration must use `HardwareTelemetryPacket` and `WearableHardwareGateway` without replacing the local simulation fallback.
 
+## Remaining manual verification inputs
+Provide two authenticated Calm Band test accounts and at least two Android sessions (two devices or one device plus one emulator). The accounts should be able to receive email/password credentials or be available to sign in in the app.
+
+One account will act as Wearer and the other as Emergency Contact. The test must cover:
+- accepted connection visibility and normal direct messaging;
+- manual SOS or automatic-panic alert creation;
+- Emergency Contact notification reception and acknowledgement;
+- emergency alert-scoped replies;
+- FCM foreground, background, and terminated-state delivery;
+- attempt by a third unrelated account to open the private conversation or alert.
+
+No APK or ZIP regeneration is required before this verification.
+
 ## Live external testing remaining
 - Separate authenticated accounts and physical Android devices are required for cross-account connection, direct messaging, emergency messaging, FCM foreground/background delivery, and Notification Center verification.
 - Supabase CLI login could not complete because the browser login session returned a CLI authorization error. Production schema/function changes were therefore applied through the authenticated dashboard SQL editor.

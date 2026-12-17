@@ -47,3 +47,11 @@ Windows compilation and packaging are explicitly excluded. No further Windows bu
 - Release assets confirmed on the edit page:
   - `Calm-Band-app-debug-preserved.apk`
   - `Calm-Band-Final-Handoff-CLEAN.zip`
+
+## Current live workflow verification
+- Supabase CLI is authenticated and linked to project `psrpnblsqwkiveppvirk`.
+- Remote migration history and local migration `20261217064100` both show migration 007 as applied.
+- Live database currently contains 2 authenticated users and 2 profiles.
+- Live database contains zero accepted connections, conversations, messages, alerts, alert recipients, or notification records.
+- Live database contains one FCM token, but no alert/push workflow has been invoked.
+- Normal and emergency cross-account workflows, foreground/background/terminated FCM delivery, and unrelated-user access boundaries require two authenticated accounts and Android device/emulator sessions.
