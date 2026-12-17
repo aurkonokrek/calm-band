@@ -30,3 +30,20 @@ The automated suite validates local application behavior. It does not verify liv
 
 ## Android-only delivery scope
 Windows compilation and packaging are explicitly excluded. No further Windows build or troubleshooting is included in this delivery target.
+
+## Production Supabase verification
+- Existing project: Calm Band (`psrpnblsqwkiveppvirk`)
+- Migration `007_profile_connections_and_messaging_hardening.sql`: applied through authenticated dashboard SQL editor.
+- `get_connected_profiles()`: exists, is SECURITY DEFINER, and is executable by authenticated users.
+- RLS: enabled on all 14 public application tables inspected.
+- Realtime: published `connection_requests`, `conversations`, `messages`, `notifications`, and `stress_alerts`.
+- Edge Function: `send-alert-push` deployed 4 minutes before verification; unauthenticated POST returned HTTP 401 `Missing Authorization`.
+- Firebase secrets: names and configuration presence verified; values were not read or printed.
+- Live cross-account direct messaging, emergency messaging, alert delivery, and FCM behavior: not verified without separate accounts and physical Android devices.
+
+## GitHub release verification
+- Release: Calm Band Android v1.0.0
+- URL: https://github.com/aurkonokrek/calm-band/releases/tag/v1.0.0
+- Release assets confirmed on the edit page:
+  - `Calm-Band-app-debug-preserved.apk`
+  - `Calm-Band-Final-Handoff-CLEAN.zip`

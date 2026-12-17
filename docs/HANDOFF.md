@@ -29,5 +29,19 @@ Windows, Linux, and macOS builds are excluded from this delivery target. No furt
 - Physical ESP32/BLE/Wi-Fi/sensor integration.
 - Production signing and store readiness.
 
+## Live Supabase status
+- Existing project: Calm Band (`psrpnblsqwkiveppvirk`)
+- Dashboard migration history previously ended at `006_messaging_and_emergency_chat`.
+- Migration `007_profile_connections_and_messaging_hardening.sql` was applied through the authenticated SQL Editor.
+- `get_connected_profiles()` exists and is authenticated/SECURITY DEFINER; its public return shape is limited to profile ID, full name, username, and Calm Band ID.
+- RLS is enabled on all 14 public application tables.
+- Realtime publication includes `connection_requests`, `conversations`, `messages`, `notifications`, and `stress_alerts`.
+- `send-alert-push` is deployed and accepts the hardened source; an unauthenticated POST was rejected with HTTP 401 `Missing Authorization`.
+- Firebase project, client-email, and private-key secrets exist in encrypted Supabase secret storage. Secret values were not read or printed.
+
 ## Remaining responsibility
 Complete two-device testing with real authenticated accounts, external backend credentials, and notification permissions. Hardware integration must use `HardwareTelemetryPacket` and `WearableHardwareGateway` without replacing the local simulation fallback.
+
+## Live external testing remaining
+- Separate authenticated accounts and physical Android devices are required for cross-account connection, direct messaging, emergency messaging, FCM foreground/background delivery, and Notification Center verification.
+- Supabase CLI login could not complete because the browser login session returned a CLI authorization error. Production schema/function changes were therefore applied through the authenticated dashboard SQL editor.
