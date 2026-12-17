@@ -1,7 +1,7 @@
 # Calm Band — Known Limitations
 
 ## External integrations
-1. **Supabase credentials and deployment status are environment-specific.** The app supports Supabase Auth and repositories, but live operation requires valid `--dart-define` values and migrations applied to the target project.
+1. **Supabase deployment and account availability are environment-specific.** The Android app includes the Calm Band public project URL/publishable key by default. Live account use still requires network access and a valid Supabase account. Optional Dart defines override the built-in values for alternate environments.
 2. **FCM delivery is externally configured.** The Android client, token repository, Edge Function, and notification handling are implemented, but delivery requires matching Firebase registration, Edge Function secrets, and two-device testing.
 3. **Windows WNS support is optional and not equivalent to Android FCM verification.** Remote WNS delivery requires packaged Windows configuration and credentials.
 4. **Hardware telemetry is simulated.** Physical ESP32 BLE/Wi-Fi/serial communication and sensor drivers are not implemented.

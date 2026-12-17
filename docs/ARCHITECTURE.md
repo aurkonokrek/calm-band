@@ -18,7 +18,7 @@
 
 ## 2. State Management & Data Flow
 - Riverpod (`app_providers.dart`) manages authentication (`authSessionProvider`, `authenticatedUserIdProvider`, `userProfileProvider`), alerts (`alertsProvider` with Supabase Realtime `watchAlerts()`), contacts (`emergencyContactsProvider`), notifications (`notificationsStreamProvider`), and wearable telemetry (`wearableStateProvider`).
-- When `SupabaseConfig.isConfigured` is `false` or no user is signed in, the app operates in **Local Demo Mode**.
+- Supabase configuration is initialized before `runApp` and shared through `supabaseClientProvider`. Being signed out does not imply demo mode; local demo mode is explicit via `CALM_BAND_DEMO_MODE=true`.
 - Authenticated repositories provide persistent Supabase-backed profiles, alerts, contacts, connections, notification center records, push tokens, direct conversations, and emergency alert-scoped conversations.
 - Direct conversations and emergency-scoped conversations are intentionally separate database capabilities and share the messaging UI only through `kind`/`alert_id` distinctions.
 - Live database behavior is not considered verified until migrations, RLS, Realtime, authentication, and cross-device flows are tested externally.

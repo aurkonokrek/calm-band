@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/di/app_providers.dart';
 import '../../app/router/route_names.dart';
+import '../../core/config/supabase_config.dart';
 import '../../core/widgets/settings_section.dart';
 
 /// Shared Account section for Wearer and Emergency Contact settings screens.
@@ -181,13 +182,22 @@ class _AccountSettingsSectionState
       );
     }
 
+    final title = SupabaseConfig.isDemoMode
+        ? 'Local Demo Mode'
+        : ref.watch(supabaseInitializationFailedProvider)
+        ? 'Account service unavailable'
+        : 'Not signed in';
+    final subtitle = SupabaseConfig.isDemoMode
+        ? 'Demo-only local session. Sign in to sync with Supabase.'
+        : 'Sign in to sync alerts and contacts with Supabase';
+
     return SettingsSection(
       title: 'Account',
       children: [
         SettingsTile(
           icon: Icons.person_outline,
-          title: 'Local Demo Mode',
-          subtitle: 'Sign in to sync alerts and contacts with Supabase',
+          title: title,
+          subtitle: subtitle,
           onTap: () => Navigator.of(context).pushNamed(RouteNames.auth),
         ),
       ],

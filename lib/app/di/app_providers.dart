@@ -169,15 +169,23 @@ class WearableStateNotifier extends StateNotifier<WearableSessionState> {
   }
 }
 
-/// Provides [SupabaseAuthRepository] when Supabase is configured;
-/// otherwise `null` (mock/demo mode).
-final supabaseAuthRepositoryProvider = Provider<SupabaseAuthRepository?>((ref) {
+/// True when configured Supabase initialization failed before runApp.
+final supabaseInitializationFailedProvider = Provider<bool>((ref) => false);
+
+/// The single initialized Supabase client shared by all backend repositories.
+final supabaseClientProvider = Provider<SupabaseClient?>((ref) {
   if (!SupabaseConfig.isConfigured) return null;
   try {
-    return SupabaseAuthRepository(Supabase.instance.client);
+    return Supabase.instance.client;
   } catch (_) {
     return null;
   }
+});
+
+/// Provides [SupabaseAuthRepository] when the shared client is initialized.
+final supabaseAuthRepositoryProvider = Provider<SupabaseAuthRepository?>((ref) {
+  final client = ref.watch(supabaseClientProvider);
+  return client == null ? null : SupabaseAuthRepository(client);
 });
 
 /// Reactive Supabase Auth session stream; yields `null` in mock/demo mode.
@@ -214,7 +222,8 @@ final supabaseEmergencyContactRepositoryProvider =
     Provider<SupabaseEmergencyContactRepository?>((ref) {
       final userId = ref.watch(authenticatedUserIdProvider);
       if (userId == null) return null;
-      return SupabaseEmergencyContactRepository(Supabase.instance.client);
+      final client = ref.watch(supabaseClientProvider);
+      return client == null ? null : SupabaseEmergencyContactRepository(client);
     });
 
 /// Provides [SupabaseAlertRepository] only when Supabase is configured
@@ -224,7 +233,8 @@ final supabaseAlertRepositoryProvider = Provider<SupabaseAlertRepository?>((
 ) {
   final userId = ref.watch(authenticatedUserIdProvider);
   if (userId == null) return null;
-  return SupabaseAlertRepository(Supabase.instance.client);
+  final client = ref.watch(supabaseClientProvider);
+  return client == null ? null : SupabaseAlertRepository(client);
 });
 
 /// Provides [SupabasePushTokenRepository] when authenticated.
@@ -232,7 +242,8 @@ final supabasePushTokenRepositoryProvider =
     Provider<SupabasePushTokenRepository?>((ref) {
       final userId = ref.watch(authenticatedUserIdProvider);
       if (userId == null) return null;
-      return SupabasePushTokenRepository(Supabase.instance.client);
+      final client = ref.watch(supabaseClientProvider);
+      return client == null ? null : SupabasePushTokenRepository(client);
     });
 
 /// Provides [SupabaseContactInvitationRepository] when authenticated.
@@ -240,7 +251,10 @@ final supabaseContactInvitationRepositoryProvider =
     Provider<SupabaseContactInvitationRepository?>((ref) {
       final userId = ref.watch(authenticatedUserIdProvider);
       if (userId == null) return null;
-      return SupabaseContactInvitationRepository(Supabase.instance.client);
+      final client = ref.watch(supabaseClientProvider);
+      return client == null
+          ? null
+          : SupabaseContactInvitationRepository(client);
     });
 
 /// Provides [SupabaseConnectionsRepository] when authenticated.
@@ -248,7 +262,8 @@ final supabaseConnectionsRepositoryProvider =
     Provider<SupabaseConnectionsRepository?>((ref) {
       final userId = ref.watch(authenticatedUserIdProvider);
       if (userId == null) return null;
-      return SupabaseConnectionsRepository(Supabase.instance.client);
+      final client = ref.watch(supabaseClientProvider);
+      return client == null ? null : SupabaseConnectionsRepository(client);
     });
 
 /// Provides [SupabaseNotificationCenterRepository] when authenticated.
@@ -256,7 +271,10 @@ final supabaseNotificationCenterRepositoryProvider =
     Provider<SupabaseNotificationCenterRepository?>((ref) {
       final userId = ref.watch(authenticatedUserIdProvider);
       if (userId == null) return null;
-      return SupabaseNotificationCenterRepository(Supabase.instance.client);
+      final client = ref.watch(supabaseClientProvider);
+      return client == null
+          ? null
+          : SupabaseNotificationCenterRepository(client);
     });
 
 /// Provides [SupabaseMessagingRepository] when authenticated.
@@ -264,7 +282,8 @@ final supabaseMessagingRepositoryProvider =
     Provider<SupabaseMessagingRepository?>((ref) {
       final userId = ref.watch(authenticatedUserIdProvider);
       if (userId == null) return null;
-      return SupabaseMessagingRepository(Supabase.instance.client);
+      final client = ref.watch(supabaseClientProvider);
+      return client == null ? null : SupabaseMessagingRepository(client);
     });
 
 /// Streams persistent Notification Center items for the signed-in user.
@@ -513,7 +532,9 @@ class AlertsNotifier extends StateNotifier<AlertFeedState> {
             recipientContactIds: alert.notifiedContactIds,
           )
           .then((_) async {
-            await Supabase.instance.client.functions
+            final client = _ref.read(supabaseClientProvider);
+            if (client == null) return;
+            await client.functions
                 .invoke(
                   'send-alert-push',
                   body: <String, dynamic>{'alert_id': alert.id},

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/di/app_providers.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/config/supabase_config.dart';
 import '../../../../core/utils/status_color_utils.dart';
 import '../../../../core/widgets/account_settings_section.dart';
 import '../../../../core/widgets/notification_settings_section.dart';
@@ -54,7 +55,9 @@ class WearerSettingsScreen extends ConsumerWidget {
                     title: 'Account & Identity',
                     subtitle: ref.watch(authenticatedUserIdProvider) != null
                         ? 'Signed in • Persistent Supabase profile'
-                        : 'Local Demo Mode • Sign in to sync',
+                        : SupabaseConfig.isDemoMode
+                        ? 'Local Demo Mode • Sign in to sync'
+                        : 'Sign in to your Calm Band account',
                     onTap: ref.watch(authenticatedUserIdProvider) == null
                         ? () => Navigator.of(context).pushNamed(RouteNames.auth)
                         : null,

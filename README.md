@@ -4,10 +4,10 @@ Calm Band is a Flutter application for wearable heart-rate monitoring, panic-epi
 
 ## Current Delivery Status
 
-- Demo/simulation mode is implemented and supports Wearer and Emergency Contact workspaces.
+- Supabase account registration, sign-in, password recovery, and session restoration are enabled by default for the existing project. Demo workspaces are separate and only enabled with `CALM_BAND_DEMO_MODE=true`.
 - Supabase Auth, profiles, connections, alerts, notification center, direct messaging, and emergency-scoped messaging implementations are present in the source.
-- Firebase Android FCM and Windows WNS adapters are implemented in source.
-- Live Supabase, Firebase, cross-device push, Realtime, and physical hardware behavior require external configuration and testing.
+- Firebase Android FCM is implemented in source; push delivery still requires device/account testing.
+- Supabase Auth uses the existing project's bundled client URL/publishable key by default; no `.env` or Dart define is required for ordinary Android builds.
 - All biometric telemetry and ESP32 device workflows remain simulated; physical hardware integration is not implemented.
 
 ---
@@ -121,6 +121,10 @@ flutter run
 flutter run -d chrome
 ```
 
+Android builds use the existing Calm Band Supabase URL and client publishable key by default. No `.env` file or per-user developer setup is required to sign in. The publishable key is intended for client applications; never use a Supabase secret/service-role key here.
+
+To intentionally run the local demo without cloud authentication, build with `--dart-define=CALM_BAND_DEMO_MODE=true`.
+
 ---
 
 ## Running Analysis & Tests
@@ -155,20 +159,20 @@ The release APK is generated at `build/app/outputs/flutter-apk/app-release.apk`.
 
 - **Simulated Hardware**: All heart-rate readings, panic-detection events, and device scan/pairing flows are generated locally by `MockWearableSimulator`. Physical ESP32 BLE/Wi-Fi communication is **not** implemented yet.
 - **In-App Notifications Only**: `MockAlertNotificationGateway` records notifications inside the single app session; real push notifications and SMS delivery are not implemented.
-- **No Authentication or Cloud Sync**: Both Wearer and Emergency Contact roles share local in-memory state in the same session.
+- **Demo Workspaces**: Wearer and Emergency Contact demo workspaces use local in-memory state. Real account registration and sign-in use Supabase Auth; demo mode is separately and explicitly selected.
 - **Non-Diagnostic Scope**: Physiological readings provide context only and do not constitute a medical diagnosis or automated emergency-service dispatch.
 
 ---
 
 ## Supabase configuration
 
-Use only the Supabase URL and publishable/anon public key in Flutter. Never bundle a service-role key:
+The Android app is preconfigured for the existing Calm Band Supabase project. For a development or staging override, use only a project URL and client publishable/anon key:
 
 ```powershell
 flutter run --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_KEY
 ```
 
-The app remains functional in local demo mode when both values are omitted.
+Build-time overrides must provide both values. If an override is omitted, the built-in production client configuration is used. `.env.example` is a reference template and is not automatically loaded by Flutter.
 
 See `docs/BACKEND_SETUP.md`, `docs/BACKEND_INTEGRATION.md`, and `docs/SUPABASE_BACKEND_ARCHITECTURE_AUDIT.md` for migration and authorization details.
 

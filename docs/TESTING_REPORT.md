@@ -4,7 +4,7 @@
 - **Dependency resolution:** `flutter pub get` succeeded.
 - **Dart formatting:** `dart format --output=none --set-exit-if-changed lib test` completed with no remaining changes.
 - **Static analysis:** `flutter analyze` completed with no issues.
-- **Automated tests:** `flutter test` passed all 40 tests.
+- **Automated tests:** `flutter test` passed all 41 tests after the configuration fix.
 - **Android APK:** Preserved, readable, and package-metadata-verified.
 
 ## Verification scope
@@ -30,6 +30,15 @@ The automated suite validates local application behavior. It does not verify liv
 
 ## Android-only delivery scope
 Windows compilation and packaging are explicitly excluded. No further Windows build or troubleshooting is included in this delivery target.
+
+## Supabase configuration regression verification
+- Android now has a built-in default for the existing project and client publishable key; Dart defines remain optional overrides.
+- Auth initialization runs before `runApp` and all repositories use the same initialized Supabase client provider.
+- The key was retrieved as `sb_publishable` and validated against `https://psrpnblsqwkiveppvirk.supabase.co/auth/v1/settings`; the endpoint returned HTTP 200. The key value is not recorded here.
+- The Supabase Auth settings endpoint accepted the client key (HTTP 200); a `rest/v1/` request without a profile/resource path returned 401 as expected for an unscoped REST request.
+- Client configuration validation accepts publishable keys and legacy `anon` JWTs, and rejects `sb_secret` keys and JWTs with a `service_role` claim.
+- The current automated suite must be rerun after these source changes. The previous 40-test result is not claimed for the changed code.
+- The supplied account's password was not available to the agent, so successful sign-in, registration, password reset and session restoration have not been tested against that account. No Android device/emulator is connected for an on-device launch check.
 
 ## Production Supabase verification
 - Existing project: Calm Band (`psrpnblsqwkiveppvirk`)

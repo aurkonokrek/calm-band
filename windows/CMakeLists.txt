@@ -10,6 +10,9 @@ set(BINARY_NAME "calm_band")
 # versions of CMake.
 cmake_policy(VERSION 3.14...3.25)
 
+# Allow older CMake minimum versions in extracted third-party SDKs (e.g. firebase_cpp_sdk_windows)
+set(CMAKE_POLICY_VERSION_MINIMUM "3.5" CACHE STRING "" FORCE)
+
 # Define build configuration option.
 get_property(IS_MULTICONFIG GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
 if(IS_MULTICONFIG)

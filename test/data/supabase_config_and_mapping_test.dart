@@ -17,12 +17,50 @@ import 'package:calm_band/features/wearer_dashboard/presentation/widgets/connect
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  test(
-    'SupabaseConfig.isConfigured is false when dart-defines are omitted',
-    () {
-      expect(SupabaseConfig.isConfigured, isFalse);
-    },
-  );
+  test('SupabaseConfig uses the existing project by default', () {
+    expect(SupabaseConfig.url, 'https://psrpnblsqwkiveppvirk.supabase.co');
+    expect(SupabaseConfig.isConfigured, isTrue);
+    expect(SupabaseConfig.publishableKey, startsWith('sb_publishable_'));
+    expect(SupabaseConfig.publishableKey, isNot(startsWith('sb_secret_')));
+  });
+
+  test('SupabaseConfig rejects invalid URLs and secret keys', () {
+    expect(
+      SupabaseConfig.isValidConfiguration(
+        'https://example.supabase.co',
+        'sb_publishable_client_key',
+      ),
+      isTrue,
+    );
+    expect(
+      SupabaseConfig.isValidConfiguration(
+        'https://example.supabase.co',
+        'sb_secret_do_not_use_in_client',
+      ),
+      isFalse,
+    );
+    expect(
+      SupabaseConfig.isValidConfiguration(
+        'https://example.supabase.co',
+        'eyJhbGci.eyJyb2xlIjoiYW5vbiJ9.signature',
+      ),
+      isTrue,
+    );
+    expect(
+      SupabaseConfig.isValidConfiguration(
+        'https://example.supabase.co',
+        'eyJhbGci.eyJyb2xlIjoic2VydmljZV9yb2xlIn0.signature',
+      ),
+      isFalse,
+    );
+    expect(
+      SupabaseConfig.isValidConfiguration(
+        'not-a-url',
+        'sb_publishable_client_key',
+      ),
+      isFalse,
+    );
+  });
 
   test(
     'SupabaseEmergencyContactRepository serializes and deserializes contacts',
@@ -120,29 +158,33 @@ void main() {
     expect(profile.canActAsContact, isFalse);
   });
 
-  testWidgets('AuthScreen renders sign-in form and demo notice in mock mode', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      const ProviderScope(child: MaterialApp(home: AuthScreen())),
-    );
-    expect(find.text('Sign In to Calm Band'), findsOneWidget);
-    expect(find.text('Forgot password?'), findsOneWidget);
-    expect(find.text('Need an account? Sign up'), findsOneWidget);
-    expect(find.textContaining('Running in local demo mode'), findsOneWidget);
-  });
+  testWidgets(
+    'AuthScreen does not misreport an uninitialized client as demo mode',
+    (tester) async {
+      await tester.pumpWidget(
+        const ProviderScope(child: MaterialApp(home: AuthScreen())),
+      );
+      expect(find.text('Sign In to Calm Band'), findsOneWidget);
+      expect(find.text('Forgot password?'), findsOneWidget);
+      expect(find.text('Need an account? Sign up'), findsOneWidget);
+      expect(find.textContaining('temporarily unavailable'), findsOneWidget);
+      expect(find.textContaining('Running in local demo mode'), findsNothing);
+    },
+  );
 
-  testWidgets('AccountSettingsSection shows Local Demo Mode when signed out', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      const ProviderScope(
-        child: MaterialApp(home: Scaffold(body: AccountSettingsSection())),
-      ),
-    );
-    expect(find.text('Account'), findsOneWidget);
-    expect(find.text('Local Demo Mode'), findsOneWidget);
-  });
+  testWidgets(
+    'AccountSettingsSection distinguishes signed-out from demo mode',
+    (tester) async {
+      await tester.pumpWidget(
+        const ProviderScope(
+          child: MaterialApp(home: Scaffold(body: AccountSettingsSection())),
+        ),
+      );
+      expect(find.text('Account'), findsOneWidget);
+      expect(find.text('Not signed in'), findsOneWidget);
+      expect(find.text('Local Demo Mode'), findsNothing);
+    },
+  );
 
   test('UsernameValidator normalizes and validates usernames', () {
     expect(UsernameValidator.normalize(' @Mark_Aurko '), 'mark_aurko');

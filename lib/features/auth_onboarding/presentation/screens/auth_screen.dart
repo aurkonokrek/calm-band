@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../app/di/app_providers.dart';
 import '../../../../app/router/route_names.dart';
+import '../../../../core/config/supabase_config.dart';
 
 enum _AuthMode { signIn, signUp, forgotPassword }
 
@@ -51,8 +52,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
     final authRepo = ref.read(supabaseAuthRepositoryProvider);
     if (authRepo == null) {
+      final message = SupabaseConfig.isDemoMode
+          ? 'Real account sign-in is disabled in demo mode. Return to Role Selection to use the demo workspaces.'
+          : ref.read(supabaseInitializationFailedProvider)
+          ? 'The account service could not start. Check your connection and try again.'
+          : 'The account service is unavailable. Your account was not signed in; please try again.';
       setState(() {
-        _errorMessage = 'Supabase is not configured. Use the demo workspaces from Role Selection.';
+        _errorMessage = message;
       });
       return;
     }
@@ -159,6 +165,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final authRepo = ref.watch(supabaseAuthRepositoryProvider);
+    final initializationFailed = ref.watch(
+      supabaseInitializationFailedProvider,
+    );
 
     final title = switch (_mode) {
       _AuthMode.signIn => 'Sign In to Calm Band',
@@ -181,11 +190,22 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   children: [
                     if (authRepo == null) ...[
                       Card(
+                        color: SupabaseConfig.isDemoMode
+                            ? null
+                            : theme.colorScheme.errorContainer,
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Text(
-                            'Running in local demo mode (Supabase credentials not provided). You can continue using Wearer and Emergency Contact workspaces without signing in.',
-                            style: theme.textTheme.bodyMedium,
+                            SupabaseConfig.isDemoMode
+                                ? 'Demo mode is active. Account registration and sign-in are unavailable in demo mode.'
+                                : initializationFailed
+                                ? 'The account service could not start. Check your connection and try again.'
+                                : 'The account service is temporarily unavailable. Your account will not be signed in through demo mode.',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: SupabaseConfig.isDemoMode
+                                  ? null
+                                  : theme.colorScheme.onErrorContainer,
+                            ),
                           ),
                         ),
                       ),

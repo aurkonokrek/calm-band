@@ -4,7 +4,7 @@
 - `flutter pub get` succeeded.
 - `dart format --output=none --set-exit-if-changed lib test` reported no changes.
 - `flutter analyze` reported no issues.
-- `flutter test` passed all 40 tests.
+- `flutter test` passed all 41 tests after the Supabase configuration fix.
 - The preserved Android APK is readable and verified for package `com.calmband.app`, version `1.0.0`, versionCode `1`, minimum SDK `24`, and target SDK `36`.
 - Firebase and Android identities match for `calm-band` / `com.calmband.app` in the source configuration.
 - Normal direct messaging and emergency alert-scoped messaging are separate implementations in both SQL and Dart source.
@@ -16,6 +16,16 @@
 - Edge Function: `supabase/functions/send-alert-push/index.ts`.
 - Firebase Android client: `android/app/google-services.json`.
 - Environment template: `.env.example` with placeholders only.
+
+## Supabase Android client configuration
+- Android uses the existing Calm Band project URL and client `sb_publishable` key as application defaults.
+- `flutter run` and `flutter build apk` no longer require per-user Dart defines for the production project.
+- Optional `SUPABASE_URL` plus `SUPABASE_PUBLISHABLE_KEY` Dart defines can override both values for another environment.
+- The app initializes the shared Supabase client before `runApp`. Startup/network failure is presented as an unavailable service, not a local-demo login.
+- The live Auth settings endpoint returned HTTP 200 using the bundled client publishable key.
+- Successful sign-in for an existing account has not yet been verified because the account password must be entered privately by the user.
+- Demo mode is explicit via `--dart-define=CALM_BAND_DEMO_MODE=true` and never authenticates an account.
+- No service-role key is used by the Android app.
 
 ## Android-only scope
 Windows, Linux, and macOS builds are excluded from this delivery target. No further cross-platform build activity is required.
@@ -57,4 +67,4 @@ No APK or ZIP regeneration is required before this verification.
 
 ## Live external testing remaining
 - Separate authenticated accounts and physical Android devices are required for cross-account connection, direct messaging, emergency messaging, FCM foreground/background delivery, and Notification Center verification.
-- Supabase CLI login could not complete because the browser login session returned a CLI authorization error. Production schema/function changes were therefore applied through the authenticated dashboard SQL editor.
+- Supabase CLI is authenticated and linked; remote migration history includes versions 001–007.

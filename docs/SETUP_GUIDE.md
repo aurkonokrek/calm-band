@@ -11,19 +11,25 @@ cd C:\Users\MARK AURKO\Documents\Calm-Band\calm_band
 flutter pub get
 ```
 
-## Run in local demo mode
-No Supabase Dart defines are required:
+## Run with the configured Supabase project
+The Android application includes the existing project's client URL and publishable key. Supabase initializes before the app UI, so ordinary sign-in requires no developer-provided Dart defines:
 ```powershell
 flutter run
 ```
 
-## Run with Supabase
+## Optional project override
 Use public, non-secret values only:
 ```powershell
 flutter run --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_KEY
 ```
 
-The legacy `SUPABASE_ANON_KEY` Dart define is still supported as a fallback. Never include `SUPABASE_SERVICE_ROLE_KEY` in the Flutter app.
+The legacy `SUPABASE_ANON_KEY` Dart define is supported only when it is a JWT with the `anon` role. Secret/service-role keys are rejected as client configuration. `.env.example` is a template and is not automatically loaded by Flutter.
+
+## Intentional local demo mode
+Demo mode is opt-in and does not authenticate users or create a Supabase session:
+```powershell
+flutter run --dart-define=CALM_BAND_DEMO_MODE=true
+```
 
 ## Database migrations
 Apply migrations in numeric order in the target Supabase project:
@@ -34,6 +40,7 @@ Backend/migrations/003_fcm_and_contact_linking.sql
 Backend/migrations/004_windows_wns_and_notification_prefs.sql
 Backend/migrations/005_identity_connections_notifications.sql
 Backend/migrations/006_messaging_and_emergency_chat.sql
+Backend/migrations/007_profile_connections_and_messaging_hardening.sql
 ```
 
 A migration file's presence is not evidence that migrations were applied or that RLS and Realtime were externally verified.
