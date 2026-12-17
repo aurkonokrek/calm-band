@@ -82,3 +82,6 @@ app.*.map.json
 # Accidental local backup and generated files
 android/app/src/main/AndroidManifest.xml.backup
 /ersMARK*
+
+# Supabase CLI local temp metadata
+supabase/.temp/
