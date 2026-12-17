@@ -32,10 +32,12 @@ class HeartRateSparkline extends StatelessWidget {
     final minBpm = values.reduce(math.min);
     final maxBpm = values.reduce(math.max);
     final avgBpm = (values.reduce((a, b) => a + b) / values.length).round();
-    final startLabel =
-        DateTimeUtils.formatTimeWithSeconds(readings.first.timestamp);
-    final endLabel =
-        DateTimeUtils.formatTimeWithSeconds(readings.last.timestamp);
+    final startLabel = DateTimeUtils.formatTimeWithSeconds(
+      readings.first.timestamp,
+    );
+    final endLabel = DateTimeUtils.formatTimeWithSeconds(
+      readings.last.timestamp,
+    );
     final timeRangeLabel = startLabel == endLabel
         ? '$startLabel (${values.length} sim)'
         : '$startLabel–$endLabel (${values.length} sim)';

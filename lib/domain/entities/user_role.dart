@@ -2,8 +2,7 @@
 enum UserRole {
   wearer(
     label: 'Wearer',
-    subtitle:
-        'Monitor ESP32 heart-rate telemetry, possible panic indicators, and manual SOS.',
+    subtitle: 'Monitor ESP32 heart-rate telemetry, possible panic indicators, and manual SOS.',
   ),
   emergencyContact(
     label: 'Emergency Contact',
@@ -11,10 +10,7 @@ enum UserRole {
         'View and acknowledge incoming panic-detection or manual SOS alerts.',
   );
 
-  const UserRole({
-    required this.label,
-    required this.subtitle,
-  });
+  const UserRole({required this.label, required this.subtitle});
 
   /// Display title for role selection and workspace headers.
   final String label;

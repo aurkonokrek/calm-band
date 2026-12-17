@@ -1,6 +1,11 @@
 /// Named route identifiers for the application.
 abstract final class RouteNames {
   static const String onboarding = '/onboarding';
+  static const String auth = '/auth';
+  static const String connections = '/connections';
+  static const String notifications = '/notifications';
+  static const String messages = '/messages';
+  static const String chat = '/chat';
   static const String roleSelection = '/';
   static const String wearerHome = '/wearer';
   static const String wearerSettings = '/wearer/settings';

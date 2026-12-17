@@ -8,8 +8,7 @@ class SimulationBanner extends StatelessWidget {
   const SimulationBanner({
     super.key,
     this.title = 'Simulated Mode Active',
-    this.message =
-        'Sensor readings, detection events, and notifications are simulated inside this app only. No real emergency contacts are notified.',
+    this.message = 'Sensor readings, detection events, and notifications are simulated inside this app only. No real emergency contacts are notified.',
     this.compact = false,
   });
 
@@ -45,11 +44,7 @@ class SimulationBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.science_outlined,
-            size: 20,
-            color: foreground,
-          ),
+          Icon(Icons.science_outlined, size: 20, color: foreground),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

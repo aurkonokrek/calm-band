@@ -41,11 +41,10 @@ class WearableTelemetryRepositoryImpl implements WearableTelemetryRepository {
   void pairSimulatedDevice({
     required String deviceName,
     required String deviceId,
-  }) =>
-      _simulator.pairSimulatedDevice(
-        deviceName: deviceName,
-        deviceId: deviceId,
-      );
+  }) => _simulator.pairSimulatedDevice(
+    deviceName: deviceName,
+    deviceId: deviceId,
+  );
 
   @override
   void disconnectDevice() => _simulator.disconnectDevice();

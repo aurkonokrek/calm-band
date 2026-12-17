@@ -60,13 +60,15 @@ class _WearerAlertsTabState extends ConsumerState<WearerAlertsTab> {
     final allAlerts = alertFeed.alerts;
     final filteredAlerts = allAlerts.where(_matchesFilter).toList();
 
-    final activeCount =
-        allAlerts.where((a) => a.status == AlertStatus.dispatched).length;
+    final activeCount = allAlerts
+        .where((a) => a.status == AlertStatus.dispatched)
+        .length;
     final acknowledgedCount = allAlerts
         .where((a) => a.status == AlertStatus.acknowledgedByContact)
         .length;
-    final resolvedCount =
-        allAlerts.where((a) => a.status == AlertStatus.resolved).length;
+    final resolvedCount = allAlerts
+        .where((a) => a.status == AlertStatus.resolved)
+        .length;
 
     final overviewAccent = activeCount > 0
         ? StatusColorUtils.critical(theme.brightness)
@@ -107,8 +109,7 @@ class _WearerAlertsTabState extends ConsumerState<WearerAlertsTab> {
             const ClinicalEmptyState(
               icon: Icons.history_toggle_off_rounded,
               title: 'No Simulated Alerts Yet',
-              message:
-                  'Use "Trigger Simulated Panic Detection" or hold Manual SOS on the Monitor tab to generate a simulated alert.',
+              message: 'Use "Trigger Simulated Panic Detection" or hold Manual SOS on the Monitor tab to generate a simulated alert.',
             )
           else if (filteredAlerts.isEmpty)
             ClinicalEmptyState(
@@ -130,10 +131,7 @@ class _WearerAlertsTabState extends ConsumerState<WearerAlertsTab> {
               return _TimelineAlertEntry(
                 alert: alert,
                 isLast: isLast,
-                child: AlertSummaryCard(
-                  alert: alert,
-                  contacts: contacts,
-                ),
+                child: AlertSummaryCard(alert: alert, contacts: contacts),
               );
             }),
         ],
@@ -170,14 +168,8 @@ class _AlertOverviewSurface extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: isDark
-              ? [
-                  accentColor.withValues(alpha: 0.16),
-                  const Color(0xFF0F181D),
-                ]
-              : [
-                  accentColor.withValues(alpha: 0.10),
-                  Colors.white,
-                ],
+              ? [accentColor.withValues(alpha: 0.16), const Color(0xFF0F181D)]
+              : [accentColor.withValues(alpha: 0.10), Colors.white],
         ),
         border: Border.all(
           color: accentColor.withValues(alpha: isDark ? 0.28 : 0.20),
@@ -297,9 +289,9 @@ class _OverviewStat extends StatelessWidget {
           style: AppTypography.numeric(
             (theme.textTheme.titleMedium ?? const TextStyle(fontSize: 16))
                 .copyWith(
-              fontWeight: FontWeight.w700,
-              color: count > 0 ? color : theme.colorScheme.onSurface,
-            ),
+                  fontWeight: FontWeight.w700,
+                  color: count > 0 ? color : theme.colorScheme.onSurface,
+                ),
           ),
         ),
         Text(
@@ -333,8 +325,8 @@ class _TimelineAlertEntry extends StatelessWidget {
     final nodeColor = isManual
         ? StatusColorUtils.critical(theme.brightness)
         : (theme.brightness == Brightness.dark
-            ? AppColors.warningDark
-            : AppColors.automaticAlertAccent);
+              ? AppColors.warningDark
+              : AppColors.automaticAlertAccent);
 
     return IntrinsicHeight(
       child: Row(
@@ -369,8 +361,9 @@ class _TimelineAlertEntry extends StatelessWidget {
                     child: Container(
                       width: 2,
                       margin: const EdgeInsets.symmetric(vertical: 4),
-                      color: theme.colorScheme.outlineVariant
-                          .withValues(alpha: 0.65),
+                      color: theme.colorScheme.outlineVariant.withValues(
+                        alpha: 0.65,
+                      ),
                     ),
                   ),
               ],

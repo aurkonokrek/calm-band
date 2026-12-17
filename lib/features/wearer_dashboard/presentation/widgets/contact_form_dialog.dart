@@ -31,9 +31,7 @@ class _ContactFormDialogState extends State<ContactFormDialog> {
     super.initState();
     final existing = widget.existingContact;
     _nameController = TextEditingController(text: existing?.name ?? '');
-    _phoneController = TextEditingController(
-      text: existing?.phoneNumber ?? '',
-    );
+    _phoneController = TextEditingController(text: existing?.phoneNumber ?? '');
     _relationshipController = TextEditingController(
       text: existing?.relationship ?? '',
     );
@@ -74,7 +72,9 @@ class _ContactFormDialogState extends State<ContactFormDialog> {
     final isEditing = widget.existingContact != null;
 
     return AlertDialog(
-      title: Text(isEditing ? 'Edit Emergency Contact' : 'Add Emergency Contact'),
+      title: Text(
+        isEditing ? 'Edit Emergency Contact' : 'Add Emergency Contact',
+      ),
       content: SingleChildScrollView(
         child: Form(
           key: _formKey,

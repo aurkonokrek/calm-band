@@ -4,9 +4,9 @@ import '../../domain/repositories/emergency_contact_repository.dart';
 /// In-memory Phase 2 emergency contact store seeded with prototype contacts.
 class EmergencyContactRepositoryImpl implements EmergencyContactRepository {
   EmergencyContactRepositoryImpl({List<EmergencyContact>? initialContacts})
-      : _contacts = List<EmergencyContact>.from(
-          initialContacts ?? _defaultContacts,
-        );
+    : _contacts = List<EmergencyContact>.from(
+        initialContacts ?? _defaultContacts,
+      );
 
   static const List<EmergencyContact> _defaultContacts = [
     EmergencyContact(

@@ -12,14 +12,7 @@ import '../../../../core/widgets/responsive_content_container.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../domain/entities/wearable_status.dart';
 
-enum _PairingStep {
-  intro,
-  scanning,
-  discovered,
-  pairing,
-  success,
-  failure,
-}
+enum _PairingStep { intro, scanning, discovered, pairing, success, failure }
 
 class _SimulatedDeviceCandidate {
   const _SimulatedDeviceCandidate({
@@ -99,7 +92,9 @@ class _DevicePairingScreenState extends ConsumerState<DevicePairingScreen> {
       if (candidate.shouldFail) {
         setState(() => _step = _PairingStep.failure);
       } else {
-        ref.read(wearableStateProvider.notifier).pairSimulatedDevice(
+        ref
+            .read(wearableStateProvider.notifier)
+            .pairSimulatedDevice(
               deviceName: candidate.name,
               deviceId: candidate.id,
             );
@@ -114,8 +109,9 @@ class _DevicePairingScreenState extends ConsumerState<DevicePairingScreen> {
     final isDark = theme.brightness == Brightness.dark;
     final wearable = ref.watch(wearableStateProvider);
     final status = wearable.status;
-    final defaultAccent =
-        isDark ? const Color(0xFF2DD4BF) : const Color(0xFF0D9488);
+    final defaultAccent = isDark
+        ? const Color(0xFF2DD4BF)
+        : const Color(0xFF0D9488);
     final stageAccent = switch (_step) {
       _PairingStep.success => StatusColorUtils.success(theme.brightness),
       _PairingStep.failure => StatusColorUtils.critical(theme.brightness),
@@ -123,9 +119,7 @@ class _DevicePairingScreenState extends ConsumerState<DevicePairingScreen> {
     };
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Connect Your Wearable'),
-      ),
+      appBar: AppBar(title: const Text('Connect Your Wearable')),
       body: Stack(
         children: [
           Positioned.fill(
@@ -150,7 +144,8 @@ class _DevicePairingScreenState extends ConsumerState<DevicePairingScreen> {
                 children: [
                   _CurrentConnectionStrip(
                     status: status,
-                    onDisconnect: status.connectionState !=
+                    onDisconnect:
+                        status.connectionState !=
                             WearableConnectionState.disconnected
                         ? () {
                             ref
@@ -158,8 +153,9 @@ class _DevicePairingScreenState extends ConsumerState<DevicePairingScreen> {
                                 .disconnectDevice();
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content:
-                                    Text('Simulated wearable disconnected.'),
+                                content: Text(
+                                  'Simulated wearable disconnected.',
+                                ),
                               ),
                             );
                           }
@@ -168,49 +164,46 @@ class _DevicePairingScreenState extends ConsumerState<DevicePairingScreen> {
                   const SizedBox(height: AppSpacing.lg),
                   switch (_step) {
                     _PairingStep.intro => _IntroView(
-                        accent: stageAccent,
-                        isDark: isDark,
-                        onStartScan: _startScan,
-                      ),
+                      accent: stageAccent,
+                      isDark: isDark,
+                      onStartScan: _startScan,
+                    ),
                     _PairingStep.scanning => _ProgressView(
-                        accent: stageAccent,
-                        isDark: isDark,
-                        title: 'Searching for Simulated Devices...',
-                        subtitle:
-                            'Scanning for prototype ESP32 wearables without assuming BLE or Wi-Fi.',
-                      ),
+                      accent: stageAccent,
+                      isDark: isDark,
+                      title: 'Searching for Simulated Devices...',
+                      subtitle: 'Scanning for prototype ESP32 wearables without assuming BLE or Wi-Fi.',
+                    ),
                     _PairingStep.discovered => _DiscoveredListView(
-                        candidates: _candidates,
-                        accent: stageAccent,
-                        isDark: isDark,
-                        onSelect: _pairCandidate,
-                        onRescan: _startScan,
-                      ),
+                      candidates: _candidates,
+                      accent: stageAccent,
+                      isDark: isDark,
+                      onSelect: _pairCandidate,
+                      onRescan: _startScan,
+                    ),
                     _PairingStep.pairing => _ProgressView(
-                        accent: stageAccent,
-                        isDark: isDark,
-                        title:
-                            'Pairing ${_selectedCandidate?.name ?? "Wearable"}...',
-                        subtitle: 'Establishing simulated local session link.',
-                      ),
+                      accent: stageAccent,
+                      isDark: isDark,
+                      title:
+                          'Pairing ${_selectedCandidate?.name ?? "Wearable"}...',
+                      subtitle: 'Establishing simulated local session link.',
+                    ),
                     _PairingStep.success => _SuccessView(
-                        deviceName:
-                            _selectedCandidate?.name ?? status.deviceName,
-                        deviceId:
-                            _selectedCandidate?.id ?? status.deviceId ?? 'SIM',
-                        accent: stageAccent,
-                        isDark: isDark,
-                        onManage: () => Navigator.of(context)
-                            .pushReplacementNamed(RouteNames.deviceManagement),
-                        onDone: () => Navigator.of(context).pop(),
-                      ),
+                      deviceName: _selectedCandidate?.name ?? status.deviceName,
+                      deviceId:
+                          _selectedCandidate?.id ?? status.deviceId ?? 'SIM',
+                      accent: stageAccent,
+                      isDark: isDark,
+                      onManage: () => Navigator.of(context)
+                          .pushReplacementNamed(RouteNames.deviceManagement),
+                      onDone: () => Navigator.of(context).pop(),
+                    ),
                     _PairingStep.failure => _FailureView(
-                        deviceName:
-                            _selectedCandidate?.name ?? 'Selected Device',
-                        errorColor: stageAccent,
-                        isDark: isDark,
-                        onRetry: _startScan,
-                      ),
+                      deviceName: _selectedCandidate?.name ?? 'Selected Device',
+                      errorColor: stageAccent,
+                      isDark: isDark,
+                      onRetry: _startScan,
+                    ),
                   },
                 ],
               ),
@@ -328,9 +321,7 @@ class _PairingOrbitGraphic extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: accent.withValues(alpha: isDark ? 0.20 : 0.14),
-                    border: Border.all(
-                      color: accent.withValues(alpha: 0.45),
-                    ),
+                    border: Border.all(color: accent.withValues(alpha: 0.45)),
                   ),
                   child: Icon(icon, size: 30, color: accent),
                 ),
@@ -416,14 +407,8 @@ class _IntroView extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: isDark
-              ? [
-                  accent.withValues(alpha: 0.14),
-                  const Color(0xFF0F181D),
-                ]
-              : [
-                  accent.withValues(alpha: 0.08),
-                  Colors.white,
-                ],
+              ? [accent.withValues(alpha: 0.14), const Color(0xFF0F181D)]
+              : [accent.withValues(alpha: 0.08), Colors.white],
         ),
         border: Border.all(
           color: accent.withValues(alpha: isDark ? 0.25 : 0.18),
@@ -496,9 +481,7 @@ class _ProgressView extends StatelessWidget {
         color: isDark
             ? const Color(0xFF10191F)
             : theme.colorScheme.surfaceContainerLow,
-        border: Border.all(
-          color: accent.withValues(alpha: 0.30),
-        ),
+        border: Border.all(color: accent.withValues(alpha: 0.30)),
       ),
       child: Column(
         children: [
@@ -584,9 +567,7 @@ class _DiscoveredListView extends StatelessWidget {
                       ? const Color(0xFF111A20)
                       : theme.colorScheme.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: itemColor.withValues(alpha: 0.30),
-                  ),
+                  border: Border.all(color: itemColor.withValues(alpha: 0.30)),
                 ),
                 child: ListTile(
                   leading: Container(
@@ -646,14 +627,8 @@ class _SuccessView extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: isDark
-              ? [
-                  accent.withValues(alpha: 0.16),
-                  const Color(0xFF0F181D),
-                ]
-              : [
-                  accent.withValues(alpha: 0.10),
-                  Colors.white,
-                ],
+              ? [accent.withValues(alpha: 0.16), const Color(0xFF0F181D)]
+              : [accent.withValues(alpha: 0.10), Colors.white],
         ),
         border: Border.all(color: accent.withValues(alpha: 0.35)),
       ),
@@ -666,10 +641,7 @@ class _SuccessView extends StatelessWidget {
             sweepDegrees: 360,
           ),
           const SizedBox(height: AppSpacing.lg),
-          Text(
-            'Simulated Device Paired',
-            style: theme.textTheme.titleLarge,
-          ),
+          Text('Simulated Device Paired', style: theme.textTheme.titleLarge),
           const SizedBox(height: AppSpacing.xs),
           Text(
             '$deviceName ($deviceId) is now streaming simulated telemetry.',
@@ -689,10 +661,7 @@ class _SuccessView extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           SizedBox(
             width: double.infinity,
-            child: OutlinedButton(
-              onPressed: onDone,
-              child: const Text('Done'),
-            ),
+            child: OutlinedButton(onPressed: onDone, child: const Text('Done')),
           ),
         ],
       ),
@@ -725,14 +694,8 @@ class _FailureView extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: isDark
-              ? [
-                  errorColor.withValues(alpha: 0.16),
-                  const Color(0xFF141115),
-                ]
-              : [
-                  errorColor.withValues(alpha: 0.08),
-                  Colors.white,
-                ],
+              ? [errorColor.withValues(alpha: 0.16), const Color(0xFF141115)]
+              : [errorColor.withValues(alpha: 0.08), Colors.white],
         ),
         border: Border.all(color: errorColor.withValues(alpha: 0.35)),
       ),

@@ -7,9 +7,7 @@ import 'app_spacing.dart';
 abstract final class AppTypography {
   /// Applies tabular numerals so live BPM readings and timestamps align cleanly.
   static TextStyle numeric(TextStyle base) {
-    return base.copyWith(
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
+    return base.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
   }
 }
 
@@ -64,39 +62,23 @@ abstract final class AppTheme {
           letterSpacing: -0.5,
         ),
       ),
-      headlineSmall: (baseTextTheme.headlineSmall ?? const TextStyle(fontSize: 24))
-          .copyWith(
-        fontWeight: FontWeight.w600,
-        letterSpacing: -0.2,
-      ),
+      headlineSmall:
+          (baseTextTheme.headlineSmall ?? const TextStyle(fontSize: 24))
+              .copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.2),
       titleLarge: (baseTextTheme.titleLarge ?? const TextStyle(fontSize: 20))
-          .copyWith(
-        fontWeight: FontWeight.w600,
-      ),
+          .copyWith(fontWeight: FontWeight.w600),
       titleMedium: (baseTextTheme.titleMedium ?? const TextStyle(fontSize: 16))
-          .copyWith(
-        fontWeight: FontWeight.w600,
-      ),
+          .copyWith(fontWeight: FontWeight.w600),
       titleSmall: (baseTextTheme.titleSmall ?? const TextStyle(fontSize: 14))
-          .copyWith(
-        fontWeight: FontWeight.w600,
-      ),
+          .copyWith(fontWeight: FontWeight.w600),
       bodyMedium: (baseTextTheme.bodyMedium ?? const TextStyle(fontSize: 14))
-          .copyWith(
-        height: 1.45,
-      ),
+          .copyWith(height: 1.45),
       bodySmall: (baseTextTheme.bodySmall ?? const TextStyle(fontSize: 12))
-          .copyWith(
-        height: 1.4,
-      ),
+          .copyWith(height: 1.4),
       labelLarge: (baseTextTheme.labelLarge ?? const TextStyle(fontSize: 14))
-          .copyWith(
-        fontWeight: FontWeight.w600,
-      ),
+          .copyWith(fontWeight: FontWeight.w600),
       labelMedium: (baseTextTheme.labelMedium ?? const TextStyle(fontSize: 12))
-          .copyWith(
-        fontWeight: FontWeight.w600,
-      ),
+          .copyWith(fontWeight: FontWeight.w600),
     );
 
     return ThemeData(

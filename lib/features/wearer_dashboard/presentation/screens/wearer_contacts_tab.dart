@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/di/app_providers.dart';
+import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/utils/status_color_utils.dart';
@@ -9,6 +10,7 @@ import '../../../../core/widgets/clinical_empty_state.dart';
 import '../../../../core/widgets/responsive_content_container.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../domain/entities/emergency_contact.dart';
+import '../widgets/connected_user_picker_dialog.dart';
 import '../widgets/contact_form_dialog.dart';
 
 /// Connected personal safety network for the Wearer workspace, highlighting
@@ -21,8 +23,9 @@ class WearerContactsTab extends ConsumerWidget {
     final theme = Theme.of(context);
     final contacts = ref.watch(emergencyContactsProvider);
 
-    final autoCount =
-        contacts.where((c) => c.canReceiveAutomaticPanicAlerts).length;
+    final autoCount = contacts
+        .where((c) => c.canReceiveAutomaticPanicAlerts)
+        .length;
     final sosCount = contacts.where((c) => c.canReceiveManualSos).length;
     final primaryContact = contacts.where((c) => c.isPrimary).firstOrNull;
     final hasAutoRecipient = autoCount > 0;
@@ -57,8 +60,7 @@ class WearerContactsTab extends ConsumerWidget {
             ClinicalEmptyState(
               icon: Icons.hub_outlined,
               title: 'No Emergency Contacts Added',
-              message:
-                  'Add at least one trusted contact to form your simulated safety network.',
+              message: 'Add at least one trusted contact to form your simulated safety network.',
               action: FilledButton.icon(
                 onPressed: () => _openContactDialog(context, ref, 0),
                 icon: const Icon(Icons.person_add_alt_1_outlined),
@@ -93,8 +95,19 @@ class WearerContactsTab extends ConsumerWidget {
               );
             }),
           const SizedBox(height: AppSpacing.sm),
+          if (ref.watch(authenticatedUserIdProvider) != null)
+            Center(
+              child: TextButton.icon(
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(RouteNames.connections),
+                icon: const Icon(Icons.people_outline, size: 18),
+                label: const Text('Manage Connections & Requests'),
+              ),
+            ),
           Text(
-            'All notifications are simulated in-app only during this prototype phase.',
+            ref.watch(authenticatedUserIdProvider) != null
+                ? 'Emergency alerts notify your linked Calm Band contacts via push & Notification Center.'
+                : 'All notifications are simulated in-app only during this prototype phase.',
             textAlign: TextAlign.center,
             style: theme.textTheme.labelSmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
@@ -111,12 +124,15 @@ class WearerContactsTab extends ConsumerWidget {
     int currentCount, {
     EmergencyContact? existing,
   }) async {
+    final isAuthenticated = ref.read(authenticatedUserIdProvider) != null;
     final result = await showDialog<EmergencyContact>(
       context: context,
-      builder: (_) => ContactFormDialog(
-        existingContact: existing,
-        nextPriorityOrder: currentCount + 1,
-      ),
+      builder: (_) => (existing == null && isAuthenticated)
+          ? const ConnectedUserPickerDialog()
+          : ContactFormDialog(
+              existingContact: existing,
+              nextPriorityOrder: currentCount + 1,
+            ),
     );
     if (result == null) return;
 
@@ -148,8 +164,7 @@ class _SafetyNetworkHub extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final accent =
-        isDark ? const Color(0xFF2DD4BF) : const Color(0xFF0D9488);
+    final accent = isDark ? const Color(0xFF2DD4BF) : const Color(0xFF0D9488);
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -159,14 +174,8 @@ class _SafetyNetworkHub extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: isDark
-              ? [
-                  accent.withValues(alpha: 0.16),
-                  const Color(0xFF0F181D),
-                ]
-              : [
-                  accent.withValues(alpha: 0.10),
-                  Colors.white,
-                ],
+              ? [accent.withValues(alpha: 0.16), const Color(0xFF0F181D)]
+              : [accent.withValues(alpha: 0.10), Colors.white],
         ),
         border: Border.all(
           color: accent.withValues(alpha: isDark ? 0.28 : 0.20),
@@ -263,8 +272,9 @@ class _NetworkStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color =
-        count > 0 ? accent : StatusColorUtils.critical(theme.brightness);
+    final color = count > 0
+        ? accent
+        : StatusColorUtils.critical(theme.brightness);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -306,8 +316,8 @@ class _NetworkWarningBanner extends StatelessWidget {
     final message = !hasAutoRecipient && !hasSosRecipient
         ? 'Warning: No contacts are currently enabled for automatic panic alerts or manual SOS.'
         : !hasAutoRecipient
-            ? 'Note: No contact is enabled for Automatic Panic Alerts.'
-            : 'Note: No contact is enabled for Manual SOS.';
+        ? 'Note: No contact is enabled for Automatic Panic Alerts.'
+        : 'Note: No contact is enabled for Manual SOS.';
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -400,41 +410,39 @@ class _NetworkNodeRow extends StatelessWidget {
             bottom: AppSpacing.md,
           ),
           child: Material(
-                color: Colors.transparent,
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(18),
+            clipBehavior: Clip.antiAlias,
+            child: Ink(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(18),
-                clipBehavior: Clip.antiAlias,
-                child: Ink(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(18),
-                    gradient: contact.isPrimary
-                        ? LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: isDark
-                                ? [
-                                    accent.withValues(alpha: 0.14),
-                                    const Color(0xFF111A20),
-                                  ]
-                                : [
-                                    accent.withValues(alpha: 0.08),
-                                    Colors.white,
-                                  ],
-                          )
-                        : null,
-                    color: contact.isPrimary
-                        ? null
-                        : (isDark
-                            ? const Color(0xFF111A20)
-                            : theme.colorScheme.surfaceContainerLow),
-                    border: Border.all(
-                      color: contact.isPrimary
-                          ? accent.withValues(alpha: 0.40)
-                          : theme.colorScheme.outlineVariant
-                              .withValues(alpha: 0.55),
-                    ),
-                  ),
-                  child: Column(
+                gradient: contact.isPrimary
+                    ? LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: isDark
+                            ? [
+                                accent.withValues(alpha: 0.14),
+                                const Color(0xFF111A20),
+                              ]
+                            : [accent.withValues(alpha: 0.08), Colors.white],
+                      )
+                    : null,
+                color: contact.isPrimary
+                    ? null
+                    : (isDark
+                          ? const Color(0xFF111A20)
+                          : theme.colorScheme.surfaceContainerLow),
+                border: Border.all(
+                  color: contact.isPrimary
+                      ? accent.withValues(alpha: 0.40)
+                      : theme.colorScheme.outlineVariant.withValues(
+                          alpha: 0.55,
+                        ),
+                ),
+              ),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(

@@ -2,20 +2,37 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/config/supabase_config.dart';
 import '../../core/constants/detection_config.dart';
 import '../../data/datasources/mock/mock_wearable_simulator.dart';
 import '../../data/repositories/alert_repository_impl.dart';
 import '../../data/repositories/emergency_contact_repository_impl.dart';
+import '../../data/repositories/supabase_alert_repository.dart';
+import '../../data/repositories/supabase_auth_repository.dart';
+import '../../data/repositories/supabase_connections_repository.dart';
+import '../../data/repositories/supabase_contact_invitation_repository.dart';
+import '../../data/repositories/supabase_emergency_contact_repository.dart';
+import '../../data/repositories/supabase_messaging_repository.dart';
+import '../../data/repositories/supabase_notification_center_repository.dart';
+import '../../data/repositories/supabase_push_token_repository.dart';
 import '../../data/repositories/wearable_telemetry_repository_impl.dart';
 import '../../domain/repositories/wearable_telemetry_repository.dart';
+import '../../data/services/fcm_push_service.dart';
 import '../../data/services/mock_alert_notification_gateway.dart';
 import '../../domain/entities/biometric_reading.dart';
 import '../../domain/entities/emergency_contact.dart';
 import '../../domain/entities/panic_detection_event.dart';
 import '../../domain/entities/simulated_notification_record.dart';
 import '../../domain/entities/stress_alert.dart';
+import '../../domain/entities/user_profile.dart';
 import '../../domain/entities/wearable_status.dart';
+
+/// Foundational FCM push service (Android-guarded; no-op on Windows/web).
+final fcmPushServiceProvider = Provider<FcmPushService>((ref) {
+  return FcmPushService();
+});
 
 /// Controls the active Material theme mode across the prototype session.
 final themeModeProvider = StateProvider<ThemeMode>((ref) => ThemeMode.system);
@@ -38,9 +55,7 @@ final enablePeriodicSimulationProvider = Provider<bool>((ref) => true);
 ///
 /// Typed as [WearableTelemetryRepository] so future ESP32 hardware adapters
 /// can replace [WearableTelemetryRepositoryImpl] without changing consumers.
-final wearableRepositoryProvider = Provider<WearableTelemetryRepository>((
-  ref,
-) {
+final wearableRepositoryProvider = Provider<WearableTelemetryRepository>((ref) {
   final config = ref.watch(detectionConfigProvider);
   final periodic = ref.watch(enablePeriodicSimulationProvider);
   final simulator = MockWearableSimulator(
@@ -130,10 +145,7 @@ class WearableStateNotifier extends StateNotifier<WearableSessionState> {
     required String deviceName,
     required String deviceId,
   }) {
-    _repository.pairSimulatedDevice(
-      deviceName: deviceName,
-      deviceId: deviceId,
-    );
+    _repository.pairSimulatedDevice(deviceName: deviceName, deviceId: deviceId);
   }
 
   void disconnectDevice() {
@@ -157,26 +169,206 @@ class WearableStateNotifier extends StateNotifier<WearableSessionState> {
   }
 }
 
+/// Provides [SupabaseAuthRepository] when Supabase is configured;
+/// otherwise `null` (mock/demo mode).
+final supabaseAuthRepositoryProvider = Provider<SupabaseAuthRepository?>((ref) {
+  if (!SupabaseConfig.isConfigured) return null;
+  try {
+    return SupabaseAuthRepository(Supabase.instance.client);
+  } catch (_) {
+    return null;
+  }
+});
+
+/// Reactive Supabase Auth session stream; yields `null` in mock/demo mode.
+final authSessionProvider = StreamProvider<Session?>((ref) async* {
+  final authRepo = ref.watch(supabaseAuthRepositoryProvider);
+  if (authRepo == null) {
+    yield null;
+    return;
+  }
+  yield authRepo.currentSession;
+  yield* authRepo.authStateChanges.map((event) => event.session);
+});
+
+/// Returns the authenticated Supabase user ID when Supabase is configured
+/// and a user is signed in; otherwise `null` (mock/demo mode).
+final authenticatedUserIdProvider = Provider<String?>((ref) {
+  final authRepo = ref.watch(supabaseAuthRepositoryProvider);
+  if (authRepo == null) return null;
+  final sessionAsync = ref.watch(authSessionProvider);
+  return sessionAsync.valueOrNull?.user.id ?? authRepo.currentUser?.id;
+});
+
+/// Loads the signed-in user's `public.profiles` record, or `null` in mock mode.
+final userProfileProvider = FutureProvider<UserProfile?>((ref) async {
+  final authRepo = ref.watch(supabaseAuthRepositoryProvider);
+  final userId = ref.watch(authenticatedUserIdProvider);
+  if (authRepo == null || userId == null) return null;
+  return authRepo.fetchProfile(userId);
+});
+
+/// Provides [SupabaseEmergencyContactRepository] only when Supabase is
+/// configured and a user is authenticated.
+final supabaseEmergencyContactRepositoryProvider =
+    Provider<SupabaseEmergencyContactRepository?>((ref) {
+      final userId = ref.watch(authenticatedUserIdProvider);
+      if (userId == null) return null;
+      return SupabaseEmergencyContactRepository(Supabase.instance.client);
+    });
+
+/// Provides [SupabaseAlertRepository] only when Supabase is configured
+/// and a user is authenticated.
+final supabaseAlertRepositoryProvider = Provider<SupabaseAlertRepository?>((
+  ref,
+) {
+  final userId = ref.watch(authenticatedUserIdProvider);
+  if (userId == null) return null;
+  return SupabaseAlertRepository(Supabase.instance.client);
+});
+
+/// Provides [SupabasePushTokenRepository] when authenticated.
+final supabasePushTokenRepositoryProvider =
+    Provider<SupabasePushTokenRepository?>((ref) {
+      final userId = ref.watch(authenticatedUserIdProvider);
+      if (userId == null) return null;
+      return SupabasePushTokenRepository(Supabase.instance.client);
+    });
+
+/// Provides [SupabaseContactInvitationRepository] when authenticated.
+final supabaseContactInvitationRepositoryProvider =
+    Provider<SupabaseContactInvitationRepository?>((ref) {
+      final userId = ref.watch(authenticatedUserIdProvider);
+      if (userId == null) return null;
+      return SupabaseContactInvitationRepository(Supabase.instance.client);
+    });
+
+/// Provides [SupabaseConnectionsRepository] when authenticated.
+final supabaseConnectionsRepositoryProvider =
+    Provider<SupabaseConnectionsRepository?>((ref) {
+      final userId = ref.watch(authenticatedUserIdProvider);
+      if (userId == null) return null;
+      return SupabaseConnectionsRepository(Supabase.instance.client);
+    });
+
+/// Provides [SupabaseNotificationCenterRepository] when authenticated.
+final supabaseNotificationCenterRepositoryProvider =
+    Provider<SupabaseNotificationCenterRepository?>((ref) {
+      final userId = ref.watch(authenticatedUserIdProvider);
+      if (userId == null) return null;
+      return SupabaseNotificationCenterRepository(Supabase.instance.client);
+    });
+
+/// Provides [SupabaseMessagingRepository] when authenticated.
+final supabaseMessagingRepositoryProvider =
+    Provider<SupabaseMessagingRepository?>((ref) {
+      final userId = ref.watch(authenticatedUserIdProvider);
+      if (userId == null) return null;
+      return SupabaseMessagingRepository(Supabase.instance.client);
+    });
+
+/// Streams persistent Notification Center items for the signed-in user.
+final notificationsStreamProvider = StreamProvider<List<AppNotificationItem>>((
+  ref,
+) {
+  final repo = ref.watch(supabaseNotificationCenterRepositoryProvider);
+  final userId = ref.watch(authenticatedUserIdProvider);
+  if (repo == null || userId == null) {
+    return Stream.value(const <AppNotificationItem>[]);
+  }
+  return repo.watchNotifications(userId);
+});
+
+/// Count of unread notifications in the Notification Center.
+final unreadNotificationCountProvider = Provider<int>((ref) {
+  final items = ref.watch(notificationsStreamProvider).valueOrNull ?? const [];
+  return items.where((n) => !n.isRead).length;
+});
+
+/// Automatically syncs rotated FCM tokens to Supabase when authenticated on
+/// Android. Does not request notification permission at startup.
+final fcmTokenRefreshSyncProvider = Provider<void>((ref) {
+  final fcm = ref.watch(fcmPushServiceProvider);
+  final tokenRepo = ref.watch(supabasePushTokenRepositoryProvider);
+  final userId = ref.watch(authenticatedUserIdProvider);
+  if (!fcm.isSupported || tokenRepo == null || userId == null) return;
+
+  final sub = fcm.onTokenRefresh.listen((token) {
+    if (token.isNotEmpty) {
+      unawaited(
+        tokenRepo
+            .upsertToken(userId: userId, token: token, platform: 'android')
+            .catchError((_) {}),
+      );
+    }
+  });
+  ref.onDispose(sub.cancel);
+});
+
 /// Manages registered emergency contacts and notification preferences.
 class EmergencyContactsNotifier extends StateNotifier<List<EmergencyContact>> {
-  EmergencyContactsNotifier(this._repository) : super(_repository.getContacts());
+  EmergencyContactsNotifier(
+    this._repository, {
+    this._supabaseRepository,
+    this._authenticatedUserId,
+  }) : super(_repository.getContacts()) {
+    if (_supabaseRepository != null && _authenticatedUserId != null) {
+      _loadFromSupabase();
+    }
+  }
 
   final EmergencyContactRepositoryImpl _repository;
+  final SupabaseEmergencyContactRepository? _supabaseRepository;
+  final String? _authenticatedUserId;
+
+  Future<void> _loadFromSupabase() async {
+    final remote = _supabaseRepository;
+    final userId = _authenticatedUserId;
+    if (remote == null || userId == null) return;
+    try {
+      final contacts = await remote.fetchContacts(userId);
+      if (mounted && contacts.isNotEmpty) {
+        state = contacts;
+      }
+    } catch (_) {
+      // Keep local/mock state if remote fetch fails.
+    }
+  }
 
   void addContact(EmergencyContact contact) {
     state = _repository.addContact(contact);
+    _syncUpsert(contact);
   }
 
   void updateContact(EmergencyContact contact) {
     state = _repository.updateContact(contact);
+    _syncUpsert(contact);
   }
 
   void removeContact(String contactId) {
     state = _repository.removeContact(contactId);
+    final remote = _supabaseRepository;
+    if (remote != null && _authenticatedUserId != null) {
+      unawaited(remote.deleteContact(contactId).catchError((_) {}));
+    }
   }
 
   void setPrimaryContact(String contactId) {
     state = _repository.setPrimaryContact(contactId);
+    for (final contact in state) {
+      _syncUpsert(contact);
+    }
+  }
+
+  void _syncUpsert(EmergencyContact contact) {
+    final remote = _supabaseRepository;
+    final userId = _authenticatedUserId;
+    if (remote == null || userId == null) return;
+    unawaited(
+      remote
+          .upsertContact(wearerId: userId, contact: contact)
+          .catchError((_) {}),
+    );
   }
 
   void toggleAutomaticPanicPreference(String contactId, bool enabled) {
@@ -196,7 +388,13 @@ final emergencyContactsProvider =
     StateNotifierProvider<EmergencyContactsNotifier, List<EmergencyContact>>((
       ref,
     ) {
-      return EmergencyContactsNotifier(EmergencyContactRepositoryImpl());
+      return EmergencyContactsNotifier(
+        EmergencyContactRepositoryImpl(),
+        supabaseRepository: ref.watch(
+          supabaseEmergencyContactRepositoryProvider,
+        ),
+        authenticatedUserId: ref.watch(authenticatedUserIdProvider),
+      );
     });
 
 /// Shared alert feed and simulated in-app notification logs across both roles.
@@ -204,10 +402,14 @@ class AlertFeedState {
   const AlertFeedState({
     this.alerts = const [],
     this.notifications = const [],
+    this.isLoading = false,
+    this.errorMessage,
   });
 
   final List<StressAlert> alerts;
   final List<SimulatedNotificationRecord> notifications;
+  final bool isLoading;
+  final String? errorMessage;
 
   List<StressAlert> get activeAlerts =>
       alerts.where((a) => a.isActiveForContacts).toList();
@@ -220,10 +422,55 @@ class AlertsNotifier extends StateNotifier<AlertFeedState> {
   AlertsNotifier({
     required this._repository,
     required this._ref,
-  }) : super(const AlertFeedState());
+    this._supabaseRepository,
+    this._authenticatedUserId,
+  }) : super(const AlertFeedState()) {
+    if (_supabaseRepository != null && _authenticatedUserId != null) {
+      _subscribeRealtime();
+    }
+  }
 
   final AlertRepositoryImpl _repository;
   final Ref _ref;
+  final SupabaseAlertRepository? _supabaseRepository;
+  final String? _authenticatedUserId;
+  StreamSubscription<List<StressAlert>>? _realtimeSub;
+
+  void _subscribeRealtime() {
+    final remote = _supabaseRepository;
+    if (remote == null || _realtimeSub != null) return;
+
+    state = AlertFeedState(
+      alerts: state.alerts,
+      notifications: state.notifications,
+      isLoading: true,
+    );
+
+    _realtimeSub = remote.watchAlerts().listen(
+      (remoteAlerts) {
+        final seen = <String>{};
+        final deduped = <StressAlert>[];
+        for (final alert in remoteAlerts) {
+          if (seen.add(alert.id)) {
+            deduped.add(alert);
+          }
+        }
+        state = AlertFeedState(
+          alerts: deduped,
+          notifications: state.notifications,
+          isLoading: false,
+        );
+      },
+      onError: (Object error) {
+        state = AlertFeedState(
+          alerts: state.alerts,
+          notifications: state.notifications,
+          isLoading: false,
+          errorMessage: error.toString(),
+        );
+      },
+    );
+  }
 
   /// Automatically creates and dispatches a simulated alert when a panic
   /// detection event arrives—without requiring wearer confirmation.
@@ -234,6 +481,7 @@ class AlertsNotifier extends StateNotifier<AlertFeedState> {
       contacts: contacts,
     );
     _syncState();
+    _persistAlertToSupabase(alert);
     return alert;
   }
 
@@ -249,20 +497,57 @@ class AlertsNotifier extends StateNotifier<AlertFeedState> {
       note: note,
     );
     _syncState();
+    _persistAlertToSupabase(alert);
     return alert;
   }
 
-  void acknowledgeAlert({
-    required String alertId,
-    required String contactId,
-  }) {
+  void _persistAlertToSupabase(StressAlert alert) {
+    final remote = _supabaseRepository;
+    final userId = _authenticatedUserId;
+    if (remote == null || userId == null) return;
+    unawaited(
+      remote
+          .createAlert(
+            wearerId: userId,
+            alert: alert,
+            recipientContactIds: alert.notifiedContactIds,
+          )
+          .then((_) async {
+            await Supabase.instance.client.functions
+                .invoke(
+                  'send-alert-push',
+                  body: <String, dynamic>{'alert_id': alert.id},
+                )
+                .catchError((_) => const FunctionResponse(status: 200));
+          })
+          .catchError((Object error) {
+            if (mounted) {
+              state = AlertFeedState(
+                alerts: state.alerts,
+                notifications: state.notifications,
+                errorMessage: error.toString(),
+              );
+            }
+          }),
+    );
+  }
+
+  void acknowledgeAlert({required String alertId, required String contactId}) {
     _repository.acknowledgeAlert(alertId: alertId, contactId: contactId);
     _syncState();
+    final remote = _supabaseRepository;
+    if (remote != null && _authenticatedUserId != null) {
+      unawaited(remote.acknowledgeAlert(alertId).catchError((_) {}));
+    }
   }
 
   void resolveAlert(String alertId) {
     _repository.resolveAlert(alertId: alertId);
     _syncState();
+    final remote = _supabaseRepository;
+    if (remote != null && _authenticatedUserId != null) {
+      unawaited(remote.resolveAlert(alertId).catchError((_) {}));
+    }
   }
 
   void _syncState() {
@@ -270,6 +555,12 @@ class AlertsNotifier extends StateNotifier<AlertFeedState> {
       alerts: _repository.currentAlerts,
       notifications: _repository.currentNotificationRecords,
     );
+  }
+
+  @override
+  void dispose() {
+    _realtimeSub?.cancel();
+    super.dispose();
   }
 }
 
@@ -279,7 +570,12 @@ final alertsProvider = StateNotifierProvider<AlertsNotifier, AlertFeedState>((
   final repository = AlertRepositoryImpl(
     notificationGateway: MockAlertNotificationGateway(),
   );
-  return AlertsNotifier(repository: repository, ref: ref);
+  return AlertsNotifier(
+    repository: repository,
+    ref: ref,
+    supabaseRepository: ref.watch(supabaseAlertRepositoryProvider),
+    authenticatedUserId: ref.watch(authenticatedUserIdProvider),
+  );
 });
 
 final wearableStateProvider =
@@ -288,7 +584,9 @@ final wearableStateProvider =
       return WearableStateNotifier(
         repository: repository,
         onPanicDetected: (event) {
-          ref.read(alertsProvider.notifier).handleAutomaticPanicDetection(event);
+          ref
+              .read(alertsProvider.notifier)
+              .handleAutomaticPanicDetection(event);
         },
       );
     });

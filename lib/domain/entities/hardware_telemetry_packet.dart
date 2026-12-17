@@ -58,16 +58,19 @@ class HardwareTelemetryPacket {
         : DateTime.now();
 
     final rawQuality = json['signalQuality'];
-    final signalQuality =
-        rawQuality is num ? rawQuality.toDouble().clamp(0.0, 1.0) : 1.0;
+    final signalQuality = rawQuality is num
+        ? rawQuality.toDouble().clamp(0.0, 1.0)
+        : 1.0;
 
     final rawBattery = json['batteryPercent'];
-    final batteryPercent =
-        rawBattery is num ? rawBattery.toInt().clamp(0, 100) : null;
+    final batteryPercent = rawBattery is num
+        ? rawBattery.toInt().clamp(0, 100)
+        : null;
 
     final rawConfidence = json['panicConfidence'];
-    final panicConfidence =
-        rawConfidence is num ? rawConfidence.toDouble().clamp(0.0, 1.0) : null;
+    final panicConfidence = rawConfidence is num
+        ? rawConfidence.toDouble().clamp(0.0, 1.0)
+        : null;
 
     return HardwareTelemetryPacket(
       deviceId: (json['deviceId'] as String?)?.trim().isNotEmpty == true

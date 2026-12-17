@@ -122,10 +122,7 @@ void main() {
       await tester.tap(find.text('Wearer'));
       await tester.pumpAndSettle();
 
-      await tester.scrollUntilVisible(
-        find.text('Hold for Simulated SOS'),
-        200,
-      );
+      await tester.scrollUntilVisible(find.text('Hold for Simulated SOS'), 200);
 
       // Brief tap (300ms) must NOT trigger SOS.
       final sosFinder = find.text('Hold for Simulated SOS');
@@ -143,10 +140,7 @@ void main() {
       // Full hold (1600ms after tap-down arena resolution) triggers Manual SOS.
       await tester.tap(find.text('Monitor'));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('Hold for Simulated SOS'),
-        200,
-      );
+      await tester.scrollUntilVisible(find.text('Hold for Simulated SOS'), 200);
       final gestureFull = await tester.startGesture(
         tester.getCenter(find.text('Hold for Simulated SOS')),
       );
@@ -235,123 +229,115 @@ void main() {
     },
   );
 
-  testWidgets(
-    'Wearer Alerts tab filters work across all 6 filter options',
-    (WidgetTester tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            enablePeriodicSimulationProvider.overrideWithValue(false),
-          ],
-          child: const CalmBandApp(),
-        ),
-      );
+  testWidgets('Wearer Alerts tab filters work across all 6 filter options', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [enablePeriodicSimulationProvider.overrideWithValue(false)],
+        child: const CalmBandApp(),
+      ),
+    );
 
-      await tester.tap(find.text('Skip'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Wearer'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Wearer'));
+    await tester.pumpAndSettle();
 
-      // Trigger one Automatic Panic alert.
-      await tester.scrollUntilVisible(
-        find.text('Trigger Simulated Panic Detection'),
-        200,
-      );
-      await tester.ensureVisible(
-        find.text('Trigger Simulated Panic Detection'),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Trigger Simulated Panic Detection'));
-      await tester.pumpAndSettle();
+    // Trigger one Automatic Panic alert.
+    await tester.scrollUntilVisible(
+      find.text('Trigger Simulated Panic Detection'),
+      200,
+    );
+    await tester.ensureVisible(find.text('Trigger Simulated Panic Detection'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trigger Simulated Panic Detection'));
+    await tester.pumpAndSettle();
 
-      // Trigger one Manual SOS alert.
-      await tester.scrollUntilVisible(
-        find.text('Hold for Simulated SOS'),
-        -200,
-      );
-      await tester.ensureVisible(find.text('Hold for Simulated SOS'));
-      await tester.pumpAndSettle();
-      final gestureFull = await tester.startGesture(
-        tester.getCenter(find.text('Hold for Simulated SOS')),
-      );
-      await tester.pump(const Duration(milliseconds: 150));
-      await tester.pump(const Duration(milliseconds: 1600));
-      await gestureFull.up();
-      await tester.pumpAndSettle();
-      // Let confirmation SnackBar dismiss so it does not obscure filter actions.
-      await tester.pump(const Duration(seconds: 5));
-      await tester.pumpAndSettle();
+    // Trigger one Manual SOS alert.
+    await tester.scrollUntilVisible(find.text('Hold for Simulated SOS'), -200);
+    await tester.ensureVisible(find.text('Hold for Simulated SOS'));
+    await tester.pumpAndSettle();
+    final gestureFull = await tester.startGesture(
+      tester.getCenter(find.text('Hold for Simulated SOS')),
+    );
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pump(const Duration(milliseconds: 1600));
+    await gestureFull.up();
+    await tester.pumpAndSettle();
+    // Let confirmation SnackBar dismiss so it does not obscure filter actions.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
 
-      // Open Wearer Alerts tab.
-      await tester.tap(find.text('Alerts'));
-      await tester.pumpAndSettle();
+    // Open Wearer Alerts tab.
+    await tester.tap(find.text('Alerts'));
+    await tester.pumpAndSettle();
 
-      // All shows both.
-      await tester.scrollUntilVisible(
-        find.text('Automatic Panic Detection'),
-        200,
-      );
-      expect(find.text('Automatic Panic Detection'), findsOneWidget);
-      expect(find.text('Manual SOS'), findsWidgets);
+    // All shows both.
+    await tester.scrollUntilVisible(
+      find.text('Automatic Panic Detection'),
+      200,
+    );
+    expect(find.text('Automatic Panic Detection'), findsOneWidget);
+    expect(find.text('Manual SOS'), findsWidgets);
 
-      // Automatic Panic filter hides Manual SOS.
-      await tester.scrollUntilVisible(
-        find.widgetWithText(ChoiceChip, 'Automatic Panic'),
-        -200,
-      );
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Automatic Panic'));
-      await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('Automatic Panic Detection'),
-        200,
-      );
-      expect(find.text('Automatic Panic Detection'), findsOneWidget);
-      expect(find.text('No Automatic Panic Alerts'), findsNothing);
+    // Automatic Panic filter hides Manual SOS.
+    await tester.scrollUntilVisible(
+      find.widgetWithText(ChoiceChip, 'Automatic Panic'),
+      -200,
+    );
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Automatic Panic'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Automatic Panic Detection'),
+      200,
+    );
+    expect(find.text('Automatic Panic Detection'), findsOneWidget);
+    expect(find.text('No Automatic Panic Alerts'), findsNothing);
 
-      // Manual SOS filter hides Automatic Panic Detection.
-      await tester.scrollUntilVisible(
-        find.widgetWithText(ChoiceChip, 'Manual SOS'),
-        -200,
-      );
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Manual SOS'));
-      await tester.pumpAndSettle();
-      expect(find.text('Automatic Panic Detection'), findsNothing);
+    // Manual SOS filter hides Automatic Panic Detection.
+    await tester.scrollUntilVisible(
+      find.widgetWithText(ChoiceChip, 'Manual SOS'),
+      -200,
+    );
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Manual SOS'));
+    await tester.pumpAndSettle();
+    expect(find.text('Automatic Panic Detection'), findsNothing);
 
-      // Active filter shows dispatched alerts.
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Active'));
-      await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('Automatic Panic Detection'),
-        200,
-      );
-      expect(find.text('Automatic Panic Detection'), findsOneWidget);
+    // Active filter shows dispatched alerts.
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Active'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Automatic Panic Detection'),
+      200,
+    );
+    expect(find.text('Automatic Panic Detection'), findsOneWidget);
 
-      // Acknowledged and Resolved show empty filter state initially.
-      await tester.scrollUntilVisible(
-        find.widgetWithText(ChoiceChip, 'Acknowledged'),
-        -200,
-      );
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Acknowledged'));
-      await tester.pumpAndSettle();
-      expect(find.text('No Acknowledged Alerts'), findsOneWidget);
+    // Acknowledged and Resolved show empty filter state initially.
+    await tester.scrollUntilVisible(
+      find.widgetWithText(ChoiceChip, 'Acknowledged'),
+      -200,
+    );
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Acknowledged'));
+    await tester.pumpAndSettle();
+    expect(find.text('No Acknowledged Alerts'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Resolved'));
-      await tester.pumpAndSettle();
-      expect(find.text('No Resolved Alerts'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Resolved'));
+    await tester.pumpAndSettle();
+    expect(find.text('No Resolved Alerts'), findsOneWidget);
 
-      // Show All Alerts resets filter back to All.
-      await tester.scrollUntilVisible(find.text('Show All Alerts'), 200);
-      await tester.ensureVisible(find.text('Show All Alerts'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Show All Alerts'));
-      await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('Automatic Panic Detection'),
-        200,
-      );
-      expect(find.text('Automatic Panic Detection'), findsOneWidget);
-    },
-  );
+    // Show All Alerts resets filter back to All.
+    await tester.scrollUntilVisible(find.text('Show All Alerts'), 200);
+    await tester.ensureVisible(find.text('Show All Alerts'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show All Alerts'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Automatic Panic Detection'),
+      200,
+    );
+    expect(find.text('Automatic Panic Detection'), findsOneWidget);
+  });
 
   testWidgets(
     'Emergency Contact displays disclaimer, unavailable metrics, and wide layout',
@@ -416,37 +402,30 @@ void main() {
     },
   );
 
-  testWidgets(
-    'Wearer Monitor renders cleanly on 320x568 without overflow',
-    (WidgetTester tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets('Wearer Monitor renders cleanly on 320x568 without overflow', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            enablePeriodicSimulationProvider.overrideWithValue(false),
-          ],
-          child: const CalmBandApp(),
-        ),
-      );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [enablePeriodicSimulationProvider.overrideWithValue(false)],
+        child: const CalmBandApp(),
+      ),
+    );
 
-      await tester.tap(find.text('Skip'));
-      await tester.pumpAndSettle();
-      await tester.drag(find.byType(ListView), const Offset(0, -200));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Wearer'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -200));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Wearer'));
+    await tester.pumpAndSettle();
 
-      expect(find.text('BPM'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text('Hold for Simulated SOS'),
-        200,
-      );
-      expect(find.text('Hold for Simulated SOS'), findsOneWidget);
-    },
-  );
+    expect(find.text('BPM'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Hold for Simulated SOS'), 200);
+    expect(find.text('Hold for Simulated SOS'), findsOneWidget);
+  });
 }
-

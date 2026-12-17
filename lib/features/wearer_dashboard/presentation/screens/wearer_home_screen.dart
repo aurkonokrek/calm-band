@@ -24,23 +24,42 @@ class _WearerHomeScreenState extends ConsumerState<WearerHomeScreen> {
   Widget build(BuildContext context) {
     final alertFeed = ref.watch(alertsProvider);
     final activeAlertCount = alertFeed.activeAlerts.length;
+    final userId = ref.watch(authenticatedUserIdProvider);
+    final unreadCount = ref.watch(unreadNotificationCountProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Wearer Workspace'),
         actions: [
+          if (userId != null)
+            IconButton(
+              tooltip: 'Messages',
+              onPressed: () =>
+                  Navigator.of(context).pushNamed(RouteNames.messages),
+              icon: const Icon(Icons.chat_bubble_outline),
+            ),
+          if (userId != null)
+            IconButton(
+              tooltip: 'Notification Center',
+              onPressed: () =>
+                  Navigator.of(context).pushNamed(RouteNames.notifications),
+              icon: Badge(
+                isLabelVisible: unreadCount > 0,
+                label: Text('$unreadCount'),
+                child: const Icon(Icons.notifications_outlined),
+              ),
+            ),
           IconButton(
             tooltip: 'Wearer Settings',
-            onPressed: () => Navigator.of(context).pushNamed(
-              RouteNames.wearerSettings,
-            ),
+            onPressed: () =>
+                Navigator.of(context).pushNamed(RouteNames.wearerSettings),
             icon: const Icon(Icons.settings_outlined),
           ),
           const ThemeModeToggleButton(),
           TextButton.icon(
-            onPressed: () => Navigator.of(context).pushReplacementNamed(
-              RouteNames.emergencyContactHome,
-            ),
+            onPressed: () =>
+                Navigator.of(context)
+                    .pushReplacementNamed(RouteNames.emergencyContactHome),
             icon: const Icon(Icons.swap_horiz_rounded),
             label: const Text('Switch Role'),
           ),

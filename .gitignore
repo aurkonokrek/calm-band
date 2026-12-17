@@ -53,9 +53,19 @@ app.*.map.json
 # Environment variables and secrets
 .env
 .env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.p8
+*service-account*.json
+*firebase-adminsdk*.json
+
+# Android signing and local configuration
 **/key.properties
 *.jks
 *.keystore
+/android/local.properties
 
 # Android generated caches
 /android/.gradle/
@@ -68,3 +78,7 @@ app.*.map.json
 /macos/Flutter/ephemeral/
 /macos/Flutter/Generated.xcconfig
 /macos/Flutter/flutter_export_environment.sh
+
+# Accidental local backup and generated files
+android/app/src/main/AndroidManifest.xml.backup
+/ersMARK*

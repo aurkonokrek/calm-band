@@ -25,24 +25,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       stepNumber: '01 / 03',
       tag: 'Biometric Context',
       title: 'ESP32 Heart-Rate & Panic Monitoring',
-      description:
-          'Tracks heart-rate readings from an ESP32 wearable and highlights possible panic-episode indicators. High heart rate alone is never treated as proof of a panic attack or a medical diagnosis.',
+      description: 'Tracks heart-rate readings from an ESP32 wearable and highlights possible panic-episode indicators. High heart rate alone is never treated as proof of a panic attack or a medical diagnosis.',
     ),
     _OnboardingSlide(
       icon: Icons.notifications_active_outlined,
       stepNumber: '02 / 03',
       tag: 'Alert Pathways',
       title: 'Automatic Alerts & Manual SOS',
-      description:
-          'When a simulated panic detection event occurs, an alert is automatically created for registered emergency contacts. A separate press-and-hold Manual SOS remains available anytime.',
+      description: 'When a simulated panic detection event occurs, an alert is automatically created for registered emergency contacts. A separate press-and-hold Manual SOS remains available anytime.',
     ),
     _OnboardingSlide(
       icon: Icons.science_outlined,
       stepNumber: '03 / 03',
       tag: 'Simulated Scope',
       title: 'In-App Simulated Prototype Mode',
-      description:
-          'In this stage, all sensor readings, panic detections, and alert notifications are simulated inside this app only—no real push notifications or messages are sent to external devices.',
+      description: 'In this stage, all sensor readings, panic detections, and alert notifications are simulated inside this app only—no real push notifications or messages are sent to external devices.',
     ),
   ];
 
@@ -195,9 +192,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                           '${slide.stepNumber} • ${slide.tag}',
                                           style: theme.textTheme.labelSmall
                                               ?.copyWith(
-                                            color: accent,
-                                            fontWeight: FontWeight.w700,
-                                          ),
+                                                color: accent,
+                                                fontWeight: FontWeight.w700,
+                                              ),
                                         ),
                                       ),
                                       const SizedBox(height: AppSpacing.md),
@@ -206,8 +203,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                         textAlign: TextAlign.center,
                                         style: theme.textTheme.headlineSmall
                                             ?.copyWith(
-                                          fontWeight: FontWeight.w700,
-                                        ),
+                                              fontWeight: FontWeight.w700,
+                                            ),
                                       ),
                                       const SizedBox(height: AppSpacing.md),
                                       ConstrainedBox(
@@ -219,11 +216,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                           textAlign: TextAlign.center,
                                           style: theme.textTheme.bodyMedium
                                               ?.copyWith(
-                                            color: theme
-                                                .colorScheme
-                                                .onSurfaceVariant,
-                                            height: 1.55,
-                                          ),
+                                                color: theme
+                                                    .colorScheme
+                                                    .onSurfaceVariant,
+                                                height: 1.55,
+                                              ),
                                         ),
                                       ),
                                       const SizedBox(height: AppSpacing.md),

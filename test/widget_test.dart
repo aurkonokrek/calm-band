@@ -9,11 +9,7 @@ void main() {
   testWidgets('Onboarding skips to role selection and navigates to roles', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(
-      const ProviderScope(
-        child: CalmBandApp(),
-      ),
-    );
+    await tester.pumpWidget(const ProviderScope(child: CalmBandApp()));
 
     expect(find.text('ESP32 Heart-Rate & Panic Monitoring'), findsOneWidget);
 
@@ -77,11 +73,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(
-      const ProviderScope(
-        child: CalmBandApp(),
-      ),
-    );
+    await tester.pumpWidget(const ProviderScope(child: CalmBandApp()));
     await tester.pumpAndSettle();
 
     expect(find.text('ESP32 Heart-Rate & Panic Monitoring'), findsOneWidget);
@@ -108,14 +100,13 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        await tester.pumpWidget(
-          const ProviderScope(
-            child: CalmBandApp(),
-          ),
-        );
+        await tester.pumpWidget(const ProviderScope(child: CalmBandApp()));
         await tester.pumpAndSettle();
 
-        expect(find.text('ESP32 Heart-Rate & Panic Monitoring'), findsOneWidget);
+        expect(
+          find.text('ESP32 Heart-Rate & Panic Monitoring'),
+          findsOneWidget,
+        );
         await tester.tap(find.text('Skip'));
         await tester.pumpAndSettle();
 
@@ -126,4 +117,3 @@ void main() {
     );
   }
 }
-

@@ -1,8 +1,14 @@
 # Calm Band
 
-A Flutter application for real-time wearable heart-rate monitoring, panic-episode alerting, manual SOS dispatch, and emergency contact response. Built as a functional simulated prototype with transport-agnostic hardware contracts ready for ESP32 sensor integration.
+Calm Band is a Flutter application for wearable heart-rate monitoring, panic-episode alert workflows, manual SOS dispatch, emergency-contact response, persistent account connections, and separate normal/emergency in-app messaging.
 
-> **Important Notice:** All biometric telemetry, device pairing, and emergency contact notifications in this prototype are **simulated locally inside the app**. Elevated heart rate alone is never treated as proof of a panic attack or a medical diagnosis, and acknowledging an alert does not contact emergency services.
+## Current Delivery Status
+
+- Demo/simulation mode is implemented and supports Wearer and Emergency Contact workspaces.
+- Supabase Auth, profiles, connections, alerts, notification center, direct messaging, and emergency-scoped messaging implementations are present in the source.
+- Firebase Android FCM and Windows WNS adapters are implemented in source.
+- Live Supabase, Firebase, cross-device push, Realtime, and physical hardware behavior require external configuration and testing.
+- All biometric telemetry and ESP32 device workflows remain simulated; physical hardware integration is not implemented.
 
 ---
 
@@ -151,6 +157,20 @@ The release APK is generated at `build/app/outputs/flutter-apk/app-release.apk`.
 - **In-App Notifications Only**: `MockAlertNotificationGateway` records notifications inside the single app session; real push notifications and SMS delivery are not implemented.
 - **No Authentication or Cloud Sync**: Both Wearer and Emergency Contact roles share local in-memory state in the same session.
 - **Non-Diagnostic Scope**: Physiological readings provide context only and do not constitute a medical diagnosis or automated emergency-service dispatch.
+
+---
+
+## Supabase configuration
+
+Use only the Supabase URL and publishable/anon public key in Flutter. Never bundle a service-role key:
+
+```powershell
+flutter run --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_KEY
+```
+
+The app remains functional in local demo mode when both values are omitted.
+
+See `docs/BACKEND_SETUP.md`, `docs/BACKEND_INTEGRATION.md`, and `docs/SUPABASE_BACKEND_ARCHITECTURE_AUDIT.md` for migration and authorization details.
 
 ---
 

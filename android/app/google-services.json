@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "751937130221",
+    "project_id": "calm-band",
+    "storage_bucket": "calm-band.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:751937130221:android:74498f8ceeb50e999386e4",
+        "android_client_info": {
+          "package_name": "com.calmband.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAqzuM_dwsuI6CO0X_k8nAM5Kq5cTAzCRI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -26,7 +26,5 @@ abstract interface class AlertRepository {
     required String contactId,
   });
 
-  StressAlert? resolveAlert({
-    required String alertId,
-  });
+  StressAlert? resolveAlert({required String alertId});
 }

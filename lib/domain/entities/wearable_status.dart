@@ -20,13 +20,11 @@ enum WearableSimulationScenario {
   ),
   elevatedNonPanic(
     label: 'Elevated HR (Non-Panic)',
-    description:
-        'Elevated heart rate (118–132 BPM) without panic detection. Demonstrates that high HR alone never triggers an alert.',
+    description: 'Elevated heart rate (118–132 BPM) without panic detection. Demonstrates that high HR alone never triggers an alert.',
   ),
   panicPattern(
     label: 'Possible Panic Pattern',
-    description:
-        'Simulated panic-episode condition pairing elevated HR with an explicit detection event.',
+    description: 'Simulated panic-episode condition pairing elevated HR with an explicit detection event.',
   );
 
   const WearableSimulationScenario({

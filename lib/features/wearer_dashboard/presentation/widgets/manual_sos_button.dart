@@ -28,16 +28,15 @@ class _ManualSosButtonState extends State<ManualSosButton>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.holdDuration,
-    )..addStatusListener((status) {
-        if (status == AnimationStatus.completed && !_triggeredDuringPress) {
-          _triggeredDuringPress = true;
-          widget.onSosTriggered();
-          _controller.reset();
-        }
-      });
+    _controller =
+        AnimationController(vsync: this, duration: widget.holdDuration)
+          ..addStatusListener((status) {
+            if (status == AnimationStatus.completed && !_triggeredDuringPress) {
+              _triggeredDuringPress = true;
+              widget.onSosTriggered();
+              _controller.reset();
+            }
+          });
   }
 
   @override
@@ -81,14 +80,8 @@ class _ManualSosButtonState extends State<ManualSosButton>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: isDark
-              ? [
-                  const Color(0xFF2D1216),
-                  const Color(0xFF1A1014),
-                ]
-              : [
-                  const Color(0xFFFFF1F2),
-                  const Color(0xFFFFE4E6),
-                ],
+              ? [const Color(0xFF2D1216), const Color(0xFF1A1014)]
+              : [const Color(0xFFFFF1F2), const Color(0xFFFFE4E6)],
         ),
         border: Border.all(
           color: criticalColor.withValues(alpha: isDark ? 0.35 : 0.25),
@@ -106,11 +99,7 @@ class _ManualSosButtonState extends State<ManualSosButton>
                   shape: BoxShape.circle,
                   color: criticalColor.withValues(alpha: 0.16),
                 ),
-                child: Icon(
-                  Icons.sos_rounded,
-                  color: criticalColor,
-                  size: 22,
-                ),
+                child: Icon(Icons.sos_rounded, color: criticalColor, size: 22),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
@@ -151,12 +140,11 @@ class _ManualSosButtonState extends State<ManualSosButton>
                   child: Container(
                     height: 56,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.pillRadius,
+                      ),
                       gradient: const LinearGradient(
-                        colors: [
-                          AppColors.sosCritical,
-                          Color(0xFFE11D48),
-                        ],
+                        colors: [AppColors.sosCritical, Color(0xFFE11D48)],
                       ),
                       boxShadow: [
                         BoxShadow(

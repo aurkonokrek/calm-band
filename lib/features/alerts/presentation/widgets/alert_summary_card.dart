@@ -54,10 +54,7 @@ class AlertSummaryCard extends StatelessWidget {
                         ? Icons.sos_rounded
                         : Icons.notification_important_outlined,
                   ),
-                  StatusBadge(
-                    label: alert.status.label,
-                    color: statusColor,
-                  ),
+                  StatusBadge(label: alert.status.label, color: statusColor),
                   if (alert.isSimulated)
                     StatusBadge(
                       label: 'Simulated In-App',
@@ -94,10 +91,7 @@ class AlertSummaryCard extends StatelessWidget {
               ),
               if (alert.note != null && alert.note!.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                Text(
-                  alert.note!,
-                  style: theme.textTheme.bodyMedium,
-                ),
+                Text(alert.note!, style: theme.textTheme.bodyMedium),
               ],
               const SizedBox(height: 8),
               Text(

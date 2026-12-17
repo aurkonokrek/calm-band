@@ -28,13 +28,11 @@ class DeviceManagementScreen extends ConsumerWidget {
     final connectionColor = status.isStreaming
         ? StatusColorUtils.success(theme.brightness)
         : (isDisconnected
-            ? StatusColorUtils.critical(theme.brightness)
-            : StatusColorUtils.warning(theme.brightness));
+              ? StatusColorUtils.critical(theme.brightness)
+              : StatusColorUtils.warning(theme.brightness));
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Device Management'),
-      ),
+      appBar: AppBar(title: const Text('Device Management')),
       body: Stack(
         children: [
           Positioned.fill(
@@ -91,8 +89,9 @@ class DeviceManagementScreen extends ConsumerWidget {
                                 shape: BoxShape.circle,
                                 color: connectionColor.withValues(alpha: 0.16),
                                 border: Border.all(
-                                  color:
-                                      connectionColor.withValues(alpha: 0.40),
+                                  color: connectionColor.withValues(
+                                    alpha: 0.40,
+                                  ),
                                 ),
                               ),
                               child: Icon(
@@ -111,9 +110,8 @@ class DeviceManagementScreen extends ConsumerWidget {
                                     isDisconnected
                                         ? 'No device connected'
                                         : status.deviceName,
-                                    style: theme.textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                    style: theme.textTheme.titleMedium
+                                        ?.copyWith(fontWeight: FontWeight.w700),
                                   ),
                                   const SizedBox(height: 4),
                                   StatusBadge(
@@ -148,8 +146,9 @@ class DeviceManagementScreen extends ConsumerWidget {
                             const SizedBox(width: AppSpacing.sm),
                             Expanded(
                               child: FilledButton.tonalIcon(
-                                onPressed: () => Navigator.of(context)
-                                    .pushNamed(RouteNames.devicePairing),
+                                onPressed: () =>
+                                    Navigator.of(context)
+                                        .pushNamed(RouteNames.devicePairing),
                                 icon: const Icon(Icons.add_link_rounded),
                                 label: const Text('Pair Device'),
                               ),

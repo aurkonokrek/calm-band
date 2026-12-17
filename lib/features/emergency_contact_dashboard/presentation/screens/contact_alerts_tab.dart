@@ -44,7 +44,8 @@ class _ContactAlertsTabState extends ConsumerState<ContactAlertsTab> {
       }
     });
 
-    final filterContactId = contacts.any((c) => c.id == _selectedContactFilterId)
+    final filterContactId =
+        contacts.any((c) => c.id == _selectedContactFilterId)
         ? _selectedContactFilterId
         : null;
 
@@ -69,7 +70,8 @@ class _ContactAlertsTabState extends ConsumerState<ContactAlertsTab> {
         .where((a) => a.status == AlertStatus.resolved)
         .length;
 
-    final ackContactId = filterContactId ??
+    final ackContactId =
+        filterContactId ??
         (contacts.isNotEmpty ? contacts.first.id : 'contact-prototype');
     final hasActiveFilters = filterContactId != null || _activeOnly;
 
@@ -160,10 +162,8 @@ class _ContactAlertsTabState extends ConsumerState<ContactAlertsTab> {
                 child: AlertSummaryCard(
                   alert: alert,
                   contacts: contacts,
-                  onTap: () => Navigator.of(context).pushNamed(
-                    RouteNames.alertDetail,
-                    arguments: alert.id,
-                  ),
+                  onTap: () => Navigator.of(context)
+                      .pushNamed(RouteNames.alertDetail, arguments: alert.id),
                   trailingActions: Wrap(
                     spacing: AppSpacing.sm,
                     runSpacing: AppSpacing.sm,
@@ -243,14 +243,8 @@ class _ContactOverviewSurface extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: isDark
-              ? [
-                  accentColor.withValues(alpha: 0.16),
-                  const Color(0xFF0F181D),
-                ]
-              : [
-                  accentColor.withValues(alpha: 0.10),
-                  Colors.white,
-                ],
+              ? [accentColor.withValues(alpha: 0.16), const Color(0xFF0F181D)]
+              : [accentColor.withValues(alpha: 0.10), Colors.white],
         ),
         border: Border.all(
           color: accentColor.withValues(alpha: isDark ? 0.28 : 0.20),
@@ -403,9 +397,9 @@ class _InboxMetric extends StatelessWidget {
           style: AppTypography.numeric(
             (theme.textTheme.titleMedium ?? const TextStyle(fontSize: 16))
                 .copyWith(
-              fontWeight: FontWeight.w700,
-              color: count > 0 ? color : theme.colorScheme.onSurface,
-            ),
+                  fontWeight: FontWeight.w700,
+                  color: count > 0 ? color : theme.colorScheme.onSurface,
+                ),
           ),
         ),
         Text(
@@ -439,8 +433,8 @@ class _ContactTimelineEntry extends StatelessWidget {
     final nodeColor = isManual
         ? StatusColorUtils.critical(theme.brightness)
         : (theme.brightness == Brightness.dark
-            ? AppColors.warningDark
-            : AppColors.automaticAlertAccent);
+              ? AppColors.warningDark
+              : AppColors.automaticAlertAccent);
 
     return Stack(
       children: [

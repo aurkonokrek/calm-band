@@ -123,9 +123,7 @@ class AlertRepositoryImpl implements AlertRepository {
     final index = _alerts.indexWhere((a) => a.id == alertId);
     if (index == -1) return null;
 
-    final updated = _alerts[index].copyWith(
-      status: AlertStatus.resolved,
-    );
+    final updated = _alerts[index].copyWith(status: AlertStatus.resolved);
     _alerts[index] = updated;
     return updated;
   }

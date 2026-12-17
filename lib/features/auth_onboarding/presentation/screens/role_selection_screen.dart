@@ -1,5 +1,8 @@
 import 'dart:math' as math;
 
+import 'dart:async';
+
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,11 +27,83 @@ class RoleSelectionScreen extends ConsumerStatefulWidget {
 class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
   UserRole _highlightedRole = UserRole.wearer;
 
-  void _enterRole(UserRole role) {
+  Future<void> _enterRole(UserRole role) async {
+    final userId = ref.read(authenticatedUserIdProvider);
+    if (userId != null) {
+      final profileAsync = ref.read(userProfileProvider);
+      if (profileAsync.isLoading) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Loading your account permissions. Please wait.'),
+          ),
+        );
+        return;
+      }
+      if (profileAsync.hasError) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Unable to verify role permissions. Check your connection and try again.',
+            ),
+          ),
+        );
+        return;
+      }
+      final profile = profileAsync.valueOrNull;
+      if (profile != null) {
+        final allowed = role == UserRole.wearer
+            ? profile.canActAsWearer
+            : profile.canActAsContact;
+        if (!allowed) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Your account is not authorized for the ${role.label} role.',
+              ),
+            ),
+          );
+          return;
+        }
+      }
+
+      // Enforce Android notification readiness for Emergency Contacts.
+      if (role == UserRole.emergencyContact) {
+        final fcm = ref.read(fcmPushServiceProvider);
+        if (fcm.isSupported) {
+          final authStatus = await fcm.getAuthorizationStatus();
+          final token = await fcm.getToken();
+          final prefsEnabled = profile?.notificationsEnabled ?? false;
+          final isReady =
+              (authStatus == AuthorizationStatus.authorized ||
+                  authStatus == AuthorizationStatus.provisional) &&
+              token != null &&
+              token.isNotEmpty &&
+              prefsEnabled;
+          if (!isReady && mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: const Text(
+                  'Enable emergency notifications in Settings before acting as an Emergency Contact.',
+                ),
+                action: SnackBarAction(
+                  label: 'Settings',
+                  onPressed: () =>
+                      Navigator.of(context)
+                          .pushNamed(RouteNames.contactSettings),
+                ),
+              ),
+            );
+            return;
+          }
+        }
+      }
+    }
+
+    if (!mounted) return;
     final route = role == UserRole.wearer
         ? RouteNames.wearerHome
         : RouteNames.emergencyContactHome;
-    Navigator.of(context).pushNamed(route);
+    unawaited(Navigator.of(context).pushNamed(route));
   }
 
   @override
@@ -37,12 +112,15 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
     final isDark = theme.brightness == Brightness.dark;
     final config = ref.watch(detectionConfigProvider);
 
-    final wearerAccent =
-        isDark ? const Color(0xFF2DD4BF) : const Color(0xFF0D9488);
-    final contactAccent =
-        isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB);
-    final activeAccent =
-        _highlightedRole == UserRole.wearer ? wearerAccent : contactAccent;
+    final wearerAccent = isDark
+        ? const Color(0xFF2DD4BF)
+        : const Color(0xFF0D9488);
+    final contactAccent = isDark
+        ? const Color(0xFF60A5FA)
+        : const Color(0xFF2563EB);
+    final activeAccent = _highlightedRole == UserRole.wearer
+        ? wearerAccent
+        : contactAccent;
 
     return Scaffold(
       appBar: AppBar(
@@ -51,9 +129,9 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
           const ThemeModeToggleButton(),
           IconButton(
             tooltip: 'View Onboarding',
-            onPressed: () => Navigator.of(context).pushReplacementNamed(
-              RouteNames.onboarding,
-            ),
+            onPressed: () =>
+                Navigator.of(context)
+                    .pushReplacementNamed(RouteNames.onboarding),
             icon: const Icon(Icons.info_outline),
           ),
         ],
@@ -121,6 +199,43 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Center(
+                    child: Consumer(
+                      builder: (context, ref, _) {
+                        final userId = ref.watch(authenticatedUserIdProvider);
+                        final authRepo = ref.watch(
+                          supabaseAuthRepositoryProvider,
+                        );
+                        if (userId != null && authRepo != null) {
+                          return Wrap(
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: AppSpacing.sm,
+                            children: [
+                              Text(
+                                authRepo.currentUser?.email ?? 'Signed in',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              TextButton.icon(
+                                onPressed: () => authRepo.signOut(),
+                                icon: const Icon(Icons.logout, size: 16),
+                                label: const Text('Sign Out'),
+                              ),
+                            ],
+                          );
+                        }
+                        return TextButton.icon(
+                          onPressed: () =>
+                              Navigator.of(context).pushNamed(RouteNames.auth),
+                          icon: const Icon(Icons.person_outline, size: 16),
+                          label: const Text('Sign In / Account'),
+                        );
+                      },
+                    ),
+                  ),
                   const SizedBox(height: AppSpacing.lg),
                   _OrbitalRoleConstellation(
                     wearerAccent: wearerAccent,
@@ -141,8 +256,9 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
                     child: FilledButton.icon(
                       style: FilledButton.styleFrom(
                         backgroundColor: activeAccent,
-                        foregroundColor:
-                            isDark ? const Color(0xFF071014) : Colors.white,
+                        foregroundColor: isDark
+                            ? const Color(0xFF071014)
+                            : Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(
                             AppSpacing.pillRadius,
@@ -210,8 +326,9 @@ class _OrbitalRoleConstellation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final activeAccent =
-        highlightedRole == UserRole.wearer ? wearerAccent : contactAccent;
+    final activeAccent = highlightedRole == UserRole.wearer
+        ? wearerAccent
+        : contactAccent;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -289,10 +406,8 @@ class _OrbitalRoleConstellation extends StatelessWidget {
                           isHighlighted:
                               highlightedRole == UserRole.emergencyContact,
                           isDark: isDark,
-                          onHover: () =>
-                              onHoverRole(UserRole.emergencyContact),
-                          onTap: () =>
-                              onSelectRole(UserRole.emergencyContact),
+                          onHover: () => onHoverRole(UserRole.emergencyContact),
+                          onTap: () => onSelectRole(UserRole.emergencyContact),
                         ),
                       ],
                     )
@@ -467,10 +582,9 @@ class _OrbitBackdropPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final hubCenter = Offset(size.width / 2, 52);
     final ringPaint = Paint()
-      ..color = (highlightedRole == UserRole.wearer
-              ? wearerAccent
-              : contactAccent)
-          .withValues(alpha: isDark ? 0.14 : 0.12)
+      ..color =
+          (highlightedRole == UserRole.wearer ? wearerAccent : contactAccent)
+              .withValues(alpha: isDark ? 0.14 : 0.12)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2;
 
@@ -501,10 +615,9 @@ class _OrbitBackdropPainter extends CustomPainter {
       );
     } else {
       final linePaint = Paint()
-        ..color = (highlightedRole == UserRole.wearer
-                ? wearerAccent
-                : contactAccent)
-            .withValues(alpha: 0.22)
+        ..color =
+            (highlightedRole == UserRole.wearer ? wearerAccent : contactAccent)
+                .withValues(alpha: 0.22)
         ..strokeWidth = 1.4;
       canvas.drawLine(
         Offset(size.width / 2, 92),

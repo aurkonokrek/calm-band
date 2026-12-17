@@ -25,23 +25,42 @@ class _EmergencyContactHomeScreenState
   Widget build(BuildContext context) {
     final alertFeed = ref.watch(alertsProvider);
     final unacknowledgedCount = alertFeed.unacknowledgedAlerts.length;
+    final userId = ref.watch(authenticatedUserIdProvider);
+    final unreadCount = ref.watch(unreadNotificationCountProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Emergency Contact Workspace'),
         actions: [
+          if (userId != null)
+            IconButton(
+              tooltip: 'Messages',
+              onPressed: () =>
+                  Navigator.of(context).pushNamed(RouteNames.messages),
+              icon: const Icon(Icons.chat_bubble_outline),
+            ),
+          if (userId != null)
+            IconButton(
+              tooltip: 'Notification Center',
+              onPressed: () =>
+                  Navigator.of(context).pushNamed(RouteNames.notifications),
+              icon: Badge(
+                isLabelVisible: unreadCount > 0,
+                label: Text('$unreadCount'),
+                child: const Icon(Icons.notifications_outlined),
+              ),
+            ),
           IconButton(
             tooltip: 'Contact Settings',
-            onPressed: () => Navigator.of(context).pushNamed(
-              RouteNames.contactSettings,
-            ),
+            onPressed: () =>
+                Navigator.of(context).pushNamed(RouteNames.contactSettings),
             icon: const Icon(Icons.settings_outlined),
           ),
           const ThemeModeToggleButton(),
           TextButton.icon(
-            onPressed: () => Navigator.of(context).pushReplacementNamed(
-              RouteNames.wearerHome,
-            ),
+            onPressed: () =>
+                Navigator.of(context)
+                    .pushReplacementNamed(RouteNames.wearerHome),
             icon: const Icon(Icons.swap_horiz_rounded),
             label: const Text('Switch Role'),
           ),
@@ -50,10 +69,7 @@ class _EmergencyContactHomeScreenState
       body: SafeArea(
         child: IndexedStack(
           index: _selectedIndex,
-          children: const [
-            ContactAlertsTab(),
-            ContactWearerStatusTab(),
-          ],
+          children: const [ContactAlertsTab(), ContactWearerStatusTab()],
         ),
       ),
       bottomNavigationBar: NavigationBar(

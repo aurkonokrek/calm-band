@@ -7,21 +7,21 @@ import '../../domain/entities/stress_alert.dart';
 /// Shared semantic color mappings for physiological levels, alert statuses,
 /// and device connection states across light and dark clinical themes.
 abstract final class StatusColorUtils {
-  static Color success(Brightness brightness) =>
-      brightness == Brightness.dark ? AppColors.successDark : AppColors.stressLow;
+  static Color success(Brightness brightness) => brightness == Brightness.dark
+      ? AppColors.successDark
+      : AppColors.stressLow;
 
-  static Color warning(Brightness brightness) =>
-      brightness == Brightness.dark
-          ? AppColors.warningDark
-          : AppColors.stressModerate;
+  static Color warning(Brightness brightness) => brightness == Brightness.dark
+      ? AppColors.warningDark
+      : AppColors.stressModerate;
 
-  static Color critical(Brightness brightness) =>
-      brightness == Brightness.dark
-          ? AppColors.criticalDark
-          : AppColors.sosCritical;
+  static Color critical(Brightness brightness) => brightness == Brightness.dark
+      ? AppColors.criticalDark
+      : AppColors.sosCritical;
 
-  static Color info(Brightness brightness) =>
-      brightness == Brightness.dark ? AppColors.infoDark : AppColors.contactAccent;
+  static Color info(Brightness brightness) => brightness == Brightness.dark
+      ? AppColors.infoDark
+      : AppColors.contactAccent;
 
   static Color neutral(ThemeData theme) => theme.colorScheme.outline;
 

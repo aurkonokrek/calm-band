@@ -73,10 +73,7 @@ class MockWearableSimulator {
     _status = _status.copyWith(scenario: scenario);
     _emitStatus();
 
-    _latestReading = _buildReading(
-      scenario: scenario,
-      now: DateTime.now(),
-    );
+    _latestReading = _buildReading(scenario: scenario, now: DateTime.now());
     _emitReading(_latestReading);
 
     // Only panicPattern emits a simulated detection event; elevatedNonPanic
@@ -96,9 +93,10 @@ class MockWearableSimulator {
       connectionState: nextConnection,
       lastConnectedAt:
           nextConnection == WearableConnectionState.simulatedConnected
-              ? DateTime.now()
-              : _status.lastConnectedAt,
-      signalQuality: nextConnection == WearableConnectionState.simulatedConnected
+          ? DateTime.now()
+          : _status.lastConnectedAt,
+      signalQuality:
+          nextConnection == WearableConnectionState.simulatedConnected
           ? 0.96
           : 0.0,
     );
@@ -197,8 +195,12 @@ class MockWearableSimulator {
     required WearableSimulationScenario scenario,
     required DateTime now,
   }) {
-    final (int minBpm, int maxBpm, double baseScore, PhysiologicalStressLevel level) =
-        switch (scenario) {
+    final (
+      int minBpm,
+      int maxBpm,
+      double baseScore,
+      PhysiologicalStressLevel level,
+    ) = switch (scenario) {
       WearableSimulationScenario.resting => (
         68,
         78,

@@ -112,6 +112,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Contact Settings'), findsOneWidget);
 
+      await tester.scrollUntilVisible(
+        find.text('Default to Active Alerts Only'),
+        200.0,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Default to Active Alerts Only'));
       await tester.pumpAndSettle();
 
@@ -125,4 +131,3 @@ void main() {
     },
   );
 }
-

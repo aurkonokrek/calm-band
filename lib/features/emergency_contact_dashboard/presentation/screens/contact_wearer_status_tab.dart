@@ -36,8 +36,7 @@ class ContactWearerStatusTab extends ConsumerWidget {
     final alertColor = activeCount > 0
         ? StatusColorUtils.critical(theme.brightness)
         : StatusColorUtils.success(theme.brightness);
-    final accent =
-        isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB);
+    final accent = isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB);
 
     return ResponsiveContentContainer(
       child: ListView(
@@ -56,14 +55,8 @@ class ContactWearerStatusTab extends ConsumerWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: isDark
-                    ? [
-                        accent.withValues(alpha: 0.16),
-                        const Color(0xFF0F181D),
-                      ]
-                    : [
-                        accent.withValues(alpha: 0.10),
-                        Colors.white,
-                      ],
+                    ? [accent.withValues(alpha: 0.16), const Color(0xFF0F181D)]
+                    : [accent.withValues(alpha: 0.10), Colors.white],
               ),
               border: Border.all(
                 color: accent.withValues(alpha: isDark ? 0.28 : 0.20),
@@ -251,22 +244,21 @@ class ContactWearerStatusTab extends ConsumerWidget {
                 const Divider(height: 16),
                 _MetricAvailabilityRow(
                   label: 'HRV (ms)',
-                  statusLabel:
-                      config.supportsHrv ? 'Supported' : 'Unavailable',
+                  statusLabel: config.supportsHrv ? 'Supported' : 'Unavailable',
                   color: StatusColorUtils.neutral(theme),
                 ),
                 const Divider(height: 16),
                 _MetricAvailabilityRow(
                   label: 'GSR / Electrodermal',
-                  statusLabel:
-                      config.supportsGsr ? 'Supported' : 'Unavailable',
+                  statusLabel: config.supportsGsr ? 'Supported' : 'Unavailable',
                   color: StatusColorUtils.neutral(theme),
                 ),
                 const Divider(height: 16),
                 _MetricAvailabilityRow(
                   label: 'Skin Temperature',
-                  statusLabel:
-                      config.supportsSkinTemp ? 'Supported' : 'Unavailable',
+                  statusLabel: config.supportsSkinTemp
+                      ? 'Supported'
+                      : 'Unavailable',
                   color: StatusColorUtils.neutral(theme),
                 ),
                 const Divider(height: 16),
@@ -300,12 +292,7 @@ class _MetricAvailabilityRow extends StatelessWidget {
     final theme = Theme.of(context);
     return Row(
       children: [
-        Expanded(
-          child: Text(
-            label,
-            style: theme.textTheme.bodyMedium,
-          ),
-        ),
+        Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
         const SizedBox(width: AppSpacing.sm),
         StatusBadge(label: statusLabel, color: color),
       ],

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/di/app_providers.dart';
+import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_theme.dart';
@@ -16,10 +17,7 @@ import '../../../../domain/entities/stress_alert.dart';
 /// with Direction C: gradient alert hero, emergency-services disclaimer,
 /// timeline, in-app delivery log, and acknowledgment / resolution controls.
 class AlertDetailScreen extends ConsumerStatefulWidget {
-  const AlertDetailScreen({
-    super.key,
-    required this.alertId,
-  });
+  const AlertDetailScreen({super.key, required this.alertId});
 
   final String alertId;
 
@@ -73,6 +71,38 @@ class _AlertDetailScreenState extends ConsumerState<AlertDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Alert Details'),
+        actions: [
+          if (ref.watch(authenticatedUserIdProvider) != null)
+            TextButton.icon(
+              onPressed: () async {
+                final msgRepo = ref.read(supabaseMessagingRepositoryProvider);
+                if (msgRepo == null) return;
+                try {
+                  final convId = await msgRepo.getOrCreateEmergencyConversation(
+                    alert.id,
+                  );
+                  if (!context.mounted) return;
+                  await Navigator.of(context).pushNamed(
+                    RouteNames.chat,
+                    arguments: <String, dynamic>{
+                      'conversationId': convId,
+                      'title': 'Emergency Chat',
+                      'isEmergency': true,
+                    },
+                  );
+                } catch (_) {
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Unable to open emergency chat right now.'),
+                    ),
+                  );
+                }
+              },
+              icon: const Icon(Icons.chat_outlined),
+              label: const Text('Message Wearer'),
+            ),
+        ],
       ),
       body: SafeArea(
         child: ResponsiveContentContainer(
@@ -91,10 +121,7 @@ class _AlertDetailScreenState extends ConsumerState<AlertDetailScreen> {
                             triggerColor.withValues(alpha: 0.16),
                             const Color(0xFF0F181D),
                           ]
-                        : [
-                            triggerColor.withValues(alpha: 0.10),
-                            Colors.white,
-                          ],
+                        : [triggerColor.withValues(alpha: 0.10), Colors.white],
                   ),
                   border: Border.all(
                     color: triggerColor.withValues(alpha: isDark ? 0.30 : 0.22),
@@ -184,8 +211,9 @@ class _AlertDetailScreenState extends ConsumerState<AlertDetailScreen> {
                       : theme.colorScheme.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
-                    color:
-                        theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
+                    color: theme.colorScheme.outlineVariant.withValues(
+                      alpha: 0.6,
+                    ),
                   ),
                 ),
                 child: Column(
@@ -223,8 +251,9 @@ class _AlertDetailScreenState extends ConsumerState<AlertDetailScreen> {
                       : theme.colorScheme.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
-                    color:
-                        theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
+                    color: theme.colorScheme.outlineVariant.withValues(
+                      alpha: 0.6,
+                    ),
                   ),
                 ),
                 child: deliveryRecords.isEmpty
@@ -365,10 +394,7 @@ class _EmergencyServicesDisclaimer extends StatelessWidget {
 }
 
 class _TimelineRow extends StatelessWidget {
-  const _TimelineRow({
-    required this.label,
-    required this.value,
-  });
+  const _TimelineRow({required this.label, required this.value});
 
   final String label;
   final String value;

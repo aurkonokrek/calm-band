@@ -10,7 +10,11 @@ class EmergencyContact {
     this.canReceiveManualSos = true,
     this.canReceiveConfirmedAlerts = true,
     this.canReceiveAutomaticPanicAlerts = true,
+    this.contactUserId,
   }) : assert(priorityOrder >= 1, 'priorityOrder must be at least 1');
+
+  /// Linked authenticated Calm Band user ID (`public.profiles.id`), if any.
+  final String? contactUserId;
 
   /// Unique contact identifier.
   final String id;

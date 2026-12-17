@@ -4,10 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/di/app_providers.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/utils/status_color_utils.dart';
+import '../../../../core/widgets/account_settings_section.dart';
+import '../../../../core/widgets/notification_settings_section.dart';
 import '../../../../core/widgets/responsive_content_container.dart';
 import '../../../../core/widgets/settings_section.dart';
 import '../../../../core/widgets/simulation_banner.dart';
 import '../../../../domain/entities/wearable_status.dart';
+import '../widgets/incoming_invitations_section.dart';
 
 /// Emergency Contact Settings screen providing linked-wearer status context,
 /// inbox filter preferences, theme mode, and emergency-services disclaimer.
@@ -26,9 +29,7 @@ class ContactSettingsScreen extends ConsumerWidget {
         status.connectionState == WearableConnectionState.disconnected;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Contact Settings'),
-      ),
+      appBar: AppBar(title: const Text('Contact Settings')),
       body: SafeArea(
         child: ResponsiveContentContainer(
           child: ListView(
@@ -38,6 +39,12 @@ class ContactSettingsScreen extends ConsumerWidget {
                 compact: true,
                 title: 'Emergency Contact Preferences (Local Session)',
               ),
+              const SizedBox(height: AppSpacing.lg),
+              const AccountSettingsSection(),
+              const SizedBox(height: AppSpacing.lg),
+              const NotificationSettingsSection(),
+              const SizedBox(height: AppSpacing.lg),
+              const IncomingInvitationsSection(),
               const SizedBox(height: AppSpacing.lg),
               SettingsSection(
                 title: 'Linked Wearer',
@@ -65,8 +72,9 @@ class ContactSettingsScreen extends ConsumerWidget {
                     value: defaultActiveOnly,
                     onChanged: (value) {
                       ref
-                          .read(contactDefaultActiveOnlyProvider.notifier)
-                          .state = value;
+                              .read(contactDefaultActiveOnlyProvider.notifier)
+                              .state =
+                          value;
                     },
                   ),
                 ],
@@ -126,15 +134,13 @@ class ContactSettingsScreen extends ConsumerWidget {
                   SettingsTile(
                     icon: Icons.help_outline_rounded,
                     title: 'Responder Guidance & Disclaimer',
-                    subtitle:
-                        'Acknowledging alerts updates this app only and does not call emergency services',
+                    subtitle: 'Acknowledging alerts updates this app only and does not call emergency services',
                     onTap: () => _showHelpDialog(context),
                   ),
                   const SettingsTile(
                     icon: Icons.info_outline_rounded,
                     title: 'Application Version',
-                    subtitle:
-                        'Calm Band • V2 Prototype (Simulated)',
+                    subtitle: 'Calm Band • V2 Prototype (Simulated)',
                   ),
                 ],
               ),

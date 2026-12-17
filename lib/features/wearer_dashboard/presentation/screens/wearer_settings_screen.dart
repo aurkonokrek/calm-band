@@ -5,6 +5,8 @@ import '../../../../app/di/app_providers.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/utils/status_color_utils.dart';
+import '../../../../core/widgets/account_settings_section.dart';
+import '../../../../core/widgets/notification_settings_section.dart';
 import '../../../../core/widgets/responsive_content_container.dart';
 import '../../../../core/widgets/settings_section.dart';
 import '../../../../core/widgets/simulation_banner.dart';
@@ -24,13 +26,12 @@ class WearerSettingsScreen extends ConsumerWidget {
 
     final status = wearable.status;
     final sosCount = contacts.where((c) => c.canReceiveManualSos).length;
-    final autoCount =
-        contacts.where((c) => c.canReceiveAutomaticPanicAlerts).length;
+    final autoCount = contacts
+        .where((c) => c.canReceiveAutomaticPanicAlerts)
+        .length;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Wearer Settings'),
-      ),
+      appBar: AppBar(title: const Text('Wearer Settings')),
       body: SafeArea(
         child: ResponsiveContentContainer(
           child: ListView(
@@ -39,6 +40,42 @@ class WearerSettingsScreen extends ConsumerWidget {
               const SimulationBanner(
                 compact: true,
                 title: 'Prototype Settings (Local Session)',
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              const AccountSettingsSection(),
+              const SizedBox(height: AppSpacing.lg),
+              const NotificationSettingsSection(),
+              const SizedBox(height: AppSpacing.lg),
+              SettingsSection(
+                title: 'Safety Setup',
+                children: [
+                  SettingsTile(
+                    icon: Icons.verified_outlined,
+                    title: 'Account & Identity',
+                    subtitle: ref.watch(authenticatedUserIdProvider) != null
+                        ? 'Signed in • Persistent Supabase profile'
+                        : 'Local Demo Mode • Sign in to sync',
+                    onTap: ref.watch(authenticatedUserIdProvider) == null
+                        ? () => Navigator.of(context).pushNamed(RouteNames.auth)
+                        : null,
+                  ),
+                  SettingsTile(
+                    icon: Icons.contacts_outlined,
+                    title: 'Emergency Contacts',
+                    subtitle: contacts.isEmpty
+                        ? 'No contacts configured — add a connected user'
+                        : '${contacts.length} contact(s) configured',
+                  ),
+                  SettingsTile(
+                    icon: Icons.watch_outlined,
+                    title: 'Wearable Device',
+                    subtitle:
+                        '${status.deviceName} • ${status.connectionState.label}',
+                    onTap: () =>
+                        Navigator.of(context)
+                            .pushNamed(RouteNames.deviceManagement),
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpacing.lg),
               SettingsSection(
@@ -100,18 +137,18 @@ class WearerSettingsScreen extends ConsumerWidget {
                     title: 'Device Management',
                     subtitle:
                         '${status.deviceName} • ${status.connectionState.label}',
-                    onTap: () => Navigator.of(context).pushNamed(
-                      RouteNames.deviceManagement,
-                    ),
+                    onTap: () =>
+                        Navigator.of(context)
+                            .pushNamed(RouteNames.deviceManagement),
                   ),
                   SettingsTile(
                     icon: Icons.link_rounded,
                     title: 'Connect Wearable (Simulated)',
                     subtitle:
                         'Run simulated ESP32 discovery & pairing workflow',
-                    onTap: () => Navigator.of(context).pushNamed(
-                      RouteNames.devicePairing,
-                    ),
+                    onTap: () =>
+                        Navigator.of(context)
+                            .pushNamed(RouteNames.devicePairing),
                   ),
                 ],
               ),
@@ -170,15 +207,13 @@ class WearerSettingsScreen extends ConsumerWidget {
                   SettingsTile(
                     icon: Icons.help_outline_rounded,
                     title: 'Help & Safety Information',
-                    subtitle:
-                        'How simulated monitoring, panic detection, and SOS work',
+                    subtitle: 'How simulated monitoring, panic detection, and SOS work',
                     onTap: () => _showHelpDialog(context),
                   ),
                   const SettingsTile(
                     icon: Icons.info_outline_rounded,
                     title: 'Application Version',
-                    subtitle:
-                        'Calm Band • V2 Prototype (Simulated)',
+                    subtitle: 'Calm Band • V2 Prototype (Simulated)',
                   ),
                 ],
               ),

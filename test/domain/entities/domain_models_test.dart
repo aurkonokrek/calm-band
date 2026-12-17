@@ -1,4 +1,4 @@
-﻿import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import 'package:calm_band/domain/entities/biometric_reading.dart';
 import 'package:calm_band/domain/entities/emergency_contact.dart';
@@ -93,44 +93,49 @@ void main() {
       expect(alert.requiresConfirmation, isFalse);
     });
 
-    test('automatic simulated panic alert is dispatched without confirmation', () {
-      final alert = StressAlert(
-        id: 'alert-3',
-        wearerId: 'wearer-1',
-        triggerSource: AlertTriggerSource.automaticPanicDetection,
-        status: AlertStatus.dispatched,
-        createdAt: DateTime.utc(2026, 12, 13, 1, 17),
-        requiresConfirmation: false,
-        dispatchedAt: DateTime.utc(2026, 12, 13, 1, 17),
-        isSimulated: true,
-        detectionEventId: 'det-1',
-        notifiedContactIds: const ['contact-1'],
-        simulationNotice: 'Simulated in-app notification only.',
-      );
+    test(
+      'automatic simulated panic alert is dispatched without confirmation',
+      () {
+        final alert = StressAlert(
+          id: 'alert-3',
+          wearerId: 'wearer-1',
+          triggerSource: AlertTriggerSource.automaticPanicDetection,
+          status: AlertStatus.dispatched,
+          createdAt: DateTime.utc(2026, 12, 13, 1, 17),
+          requiresConfirmation: false,
+          dispatchedAt: DateTime.utc(2026, 12, 13, 1, 17),
+          isSimulated: true,
+          detectionEventId: 'det-1',
+          notifiedContactIds: const ['contact-1'],
+          simulationNotice: 'Simulated in-app notification only.',
+        );
 
-      expect(alert.isActiveForContacts, isTrue);
-      expect(alert.requiresConfirmation, isFalse);
-      expect(alert.isSimulated, isTrue);
-      expect(alert.notifiedContactIds, ['contact-1']);
-    });
+        expect(alert.isActiveForContacts, isTrue);
+        expect(alert.requiresConfirmation, isFalse);
+        expect(alert.isSimulated, isTrue);
+        expect(alert.notifiedContactIds, ['contact-1']);
+      },
+    );
   });
 
   group('EmergencyContact', () {
-    test('defaults to receiving manual SOS, confirmed, and automatic alerts', () {
-      const contact = EmergencyContact(
-        id: 'contact-1',
-        name: 'Alex Doe',
-        phoneNumber: '+15550100',
-        relationship: 'Spouse',
-        isPrimary: true,
-      );
+    test(
+      'defaults to receiving manual SOS, confirmed, and automatic alerts',
+      () {
+        const contact = EmergencyContact(
+          id: 'contact-1',
+          name: 'Alex Doe',
+          phoneNumber: '+15550100',
+          relationship: 'Spouse',
+          isPrimary: true,
+        );
 
-      expect(contact.priorityOrder, 1);
-      expect(contact.isPrimary, isTrue);
-      expect(contact.canReceiveManualSos, isTrue);
-      expect(contact.canReceiveConfirmedAlerts, isTrue);
-      expect(contact.canReceiveAutomaticPanicAlerts, isTrue);
-    });
+        expect(contact.priorityOrder, 1);
+        expect(contact.isPrimary, isTrue);
+        expect(contact.canReceiveManualSos, isTrue);
+        expect(contact.canReceiveConfirmedAlerts, isTrue);
+        expect(contact.canReceiveAutomaticPanicAlerts, isTrue);
+      },
+    );
   });
 }
-

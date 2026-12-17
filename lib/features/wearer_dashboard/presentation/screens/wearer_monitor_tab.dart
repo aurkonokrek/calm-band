@@ -35,8 +35,9 @@ class WearerMonitorTab extends ConsumerWidget {
     final status = wearable.status;
     final latestDetection = wearable.latestDetectionEvent;
     final activeAlertCount = alertFeed.activeAlerts.length;
-    final latestAlert =
-        alertFeed.alerts.isNotEmpty ? alertFeed.alerts.first : null;
+    final latestAlert = alertFeed.alerts.isNotEmpty
+        ? alertFeed.alerts.first
+        : null;
 
     final hrColor = _wellnessAccentForState(
       scenario: status.scenario,
@@ -80,9 +81,9 @@ class WearerMonitorTab extends ConsumerWidget {
           ManualSosButton(
             holdDuration: config.sosHoldDuration,
             onSosTriggered: () {
-              ref.read(alertsProvider.notifier).triggerManualSos(
-                    latestReading: reading,
-                  );
+              ref
+                  .read(alertsProvider.notifier)
+                  .triggerManualSos(latestReading: reading);
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text(
@@ -96,10 +97,12 @@ class WearerMonitorTab extends ConsumerWidget {
           _ReadinessSummaryStrip(
             latestAlert: latestAlert,
             activeAlertCount: activeAlertCount,
-            autoContactCount:
-                contacts.where((c) => c.canReceiveAutomaticPanicAlerts).length,
-            sosContactCount:
-                contacts.where((c) => c.canReceiveManualSos).length,
+            autoContactCount: contacts
+                .where((c) => c.canReceiveAutomaticPanicAlerts)
+                .length,
+            sosContactCount: contacts
+                .where((c) => c.canReceiveManualSos)
+                .length,
           ),
           const SizedBox(height: AppSpacing.lg),
           _SimulationControlPanel(
@@ -253,8 +256,10 @@ class _HeroTelemetrySurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final progress =
-        ((reading.heartRateBpm - 45) / (170 - 45)).clamp(0.08, 1.0);
+    final progress = ((reading.heartRateBpm - 45) / (170 - 45)).clamp(
+      0.08,
+      1.0,
+    );
 
     return Container(
       padding: const EdgeInsets.fromLTRB(
@@ -269,14 +274,8 @@ class _HeroTelemetrySurface extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: isDark
-              ? [
-                  accentColor.withValues(alpha: 0.14),
-                  const Color(0xFF0F181D),
-                ]
-              : [
-                  accentColor.withValues(alpha: 0.10),
-                  Colors.white,
-                ],
+              ? [accentColor.withValues(alpha: 0.14), const Color(0xFF0F181D)]
+              : [accentColor.withValues(alpha: 0.10), Colors.white],
         ),
         border: Border.all(
           color: accentColor.withValues(alpha: isDark ? 0.25 : 0.18),
@@ -286,11 +285,7 @@ class _HeroTelemetrySurface extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.sensors_rounded,
-                size: 16,
-                color: accentColor,
-              ),
+              Icon(Icons.sensors_rounded, size: 16, color: accentColor),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(
@@ -318,8 +313,9 @@ class _HeroTelemetrySurface extends StatelessWidget {
               painter: _HeartRateRingPainter(
                 progress: progress,
                 accentColor: accentColor,
-                trackColor: theme.colorScheme.outlineVariant
-                    .withValues(alpha: isDark ? 0.35 : 0.55),
+                trackColor: theme.colorScheme.outlineVariant.withValues(
+                  alpha: isDark ? 0.35 : 0.55,
+                ),
                 isDark: isDark,
               ),
               child: Center(
@@ -357,8 +353,8 @@ class _HeroTelemetrySurface extends StatelessWidget {
                         (theme.textTheme.labelSmall ??
                                 const TextStyle(fontSize: 11))
                             .copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
                       ),
                     ),
                   ],
@@ -367,10 +363,7 @@ class _HeroTelemetrySurface extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          HeartRateSparkline(
-            readings: recentReadings,
-            lineColor: accentColor,
-          ),
+          HeartRateSparkline(readings: recentReadings, lineColor: accentColor),
           const SizedBox(height: AppSpacing.sm),
           Text(
             'Physiological input only — elevated heart rate alone never proves a panic episode.',
@@ -688,11 +681,7 @@ class _ReadinessSummaryStrip extends StatelessWidget {
 }
 
 class _InlineStat extends StatelessWidget {
-  const _InlineStat({
-    required this.label,
-    required this.value,
-    this.color,
-  });
+  const _InlineStat({required this.label, required this.value, this.color});
 
   final String label;
   final String value;
@@ -709,9 +698,9 @@ class _InlineStat extends StatelessWidget {
           style: AppTypography.numeric(
             (theme.textTheme.titleMedium ?? const TextStyle(fontSize: 18))
                 .copyWith(
-              fontWeight: FontWeight.w700,
-              color: color ?? theme.colorScheme.onSurface,
-            ),
+                  fontWeight: FontWeight.w700,
+                  color: color ?? theme.colorScheme.onSurface,
+                ),
           ),
         ),
         Text(
@@ -765,10 +754,7 @@ class _SimulationControlPanel extends StatelessWidget {
                 color: theme.colorScheme.onSurfaceVariant,
               ),
               const SizedBox(width: AppSpacing.xs),
-              Text(
-                'Simulation Controls',
-                style: theme.textTheme.labelLarge,
-              ),
+              Text('Simulation Controls', style: theme.textTheme.labelLarge),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
